@@ -16,6 +16,7 @@ Use one alone (`qa-review` on a diff) or let the [factory](#how-the-factory-work
   - [Which skill do I use?](#which-skill-do-i-use)
   - [Understand](#understand), [Plan](#plan), [Build](#build), [Review](#review), [Verify and ship](#verify-and-ship), [Write and communicate](#write-and-communicate)
 - [Architecture](#architecture)
+- [Repository map](#repository-map)
 - [Artifact Convention](#artifact-convention)
 - [Contributing a Skill](#contributing-a-skill)
 - [Local Setup](#local-setup)
@@ -153,7 +154,7 @@ Skill = Markdown file agent reads when task matches. Name it in prompt, type `/q
 - Rules: `scripts/route-rules.json`. File-type table = `STACK_RULES` in `factory/bin/job`, which `route` reads (one copy).
 - Claude Code (`.claude/settings.json`) and Kiro run it every prompt via `scripts/route-hook`. Kiro: add `{"command": "REPO/scripts/route-hook"}` under `userPromptSubmit`. Not tested on real Kiro CLI yet.
 - CLIs without prompt hook (OpenCode, Codex, Gemini): follow [AGENTS.md](AGENTS.md), run `scripts/route` first.
-- `scripts/route --check` fails if a rule names missing skill or `AGENTS.md` skill has no rule. `.githooks/post-merge` runs it. Tests: `python -m unittest discover -s scripts/tests`.
+- `scripts/route --check` fails if a rule names missing skill or `AGENTS.md` skill has no rule. `.githooks/post-merge` runs it. Tests: `python -m unittest discover -s tests`.
 
 ### Which skill do I use?
 
@@ -249,7 +250,20 @@ README.md          This file
   references/      Optional deep-dive docs loaded on demand
 ```
 
-No lockfile. Git tracks versions.
+No lockfile. Git tracks versions. The Skills CLI owns its own lockfile in `~/.agents`; local copies are ignored here.
+
+## Repository map
+
+| Path | What lives there |
+| --- | --- |
+| `<skill-name>/` | The installable unit: `SKILL.md`, plus optional `references/`, `scripts/` and tests. One job per folder. |
+| `factory/` | The board engine and its skill: `bin/`, `nodes/`, `dashboard/`, `docs/`, policies, own tests and npm deps. It chains the other skills; it is not a separate product repo. |
+| `aws/` | One router skill over a vendored AWS reference library. |
+| `scripts/`, `tests/` | Repo-wide tooling and its tests: routing, hooks, commit checks, CI checks. |
+| `.github/`, `.githooks/`, `.claude/`, `.vscode/`, `commitlint.config.js` | CI and local setup for this repo only. |
+| `_bmad/` | Local, gitignored BMad scaffolding. Not part of the skill library. |
+
+Factory tests stay under `factory/` because they check this repo's layout and sibling skills. Everything else that tests repo-wide tooling lives in `tests/`.
 
 ## Artifact Convention
 

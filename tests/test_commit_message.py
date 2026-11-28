@@ -1,7 +1,7 @@
 import importlib.machinery, importlib.util, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[1]
 CHECK = REPO / "scripts" / "check-commit-message"
 
 
