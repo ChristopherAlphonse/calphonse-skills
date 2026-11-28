@@ -1,7 +1,7 @@
 import importlib.machinery, importlib.util, json, subprocess, sys, unittest
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[1]
 ROUTE = REPO / "scripts" / "route"
 
 
