@@ -6,4 +6,11 @@ if python3 -c 'import sys' >/dev/null 2>&1; then
 else
     py=python
 fi
-exec "$py" "$hook_dir/../scripts/check-commit-message" "$1"
+"$py" "$hook_dir/../scripts/check-commit-message" "$1" || exit $?
+
+commitlint="$hook_dir/../factory/node_modules/.bin/commitlint"
+if [ ! -x "$commitlint" ]; then
+    echo "commit blocked: commitlint is not installed; run 'npm ci' in factory/" >&2
+    exit 1
+fi
+NODE_PATH="$hook_dir/../factory/node_modules" "$commitlint" --config "$hook_dir/../commitlint.config.js" --edit "$1" || exit $?
