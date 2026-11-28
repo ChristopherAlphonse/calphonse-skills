@@ -287,7 +287,7 @@ done
 
 `~/.config/opencode/skills` = path OpenCode reads (`skills.paths` in `opencode.json`). `SKILL.md` edits apply immediately. No reinstall, no copy.
 
-To make `swe` active from first message in Claude Code, Kiro, OpenCode: run `git config core.hooksPath .githooks` once. Then `scripts/install-swe-hook` runs on every pull and every Claude Code session here. Same path enables `.githooks/commit-msg`, which rejects `Co-Authored-By`. See [swe/references/always-on.md](swe/references/always-on.md).
+To make `swe` active from first message in Claude Code, Kiro, OpenCode: run `git config core.hooksPath .githooks` once. Then `scripts/install-swe-hook` runs on every pull and every Claude Code session here. Same path enables `.githooks/commit-msg`, which rejects `Co-Authored-By` and runs commitlint. Run `npm ci` once in `factory/` so the hook can find commitlint. See [swe/references/always-on.md](swe/references/always-on.md).
 
 Leave `~/.agents/skills` alone: Skills CLI and its lockfile own it.
 
