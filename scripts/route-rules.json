@@ -1,7 +1,7 @@
 {
   "work": "\\b(fix|add|implement|refactor|write|build|change|update|bug|debug|create|rewrite|migrate|optimi[sz]e)\\b",
   "manual": {
-    "comment-sicko": "persona, only when asked by name",
+    "comment-reaper": "persona, only when asked by name",
     "qa-review": "runs only on request (disable-model-invocation)",
     "swe": "always-on mode, loaded by hook or instructions, not routed"
   },
