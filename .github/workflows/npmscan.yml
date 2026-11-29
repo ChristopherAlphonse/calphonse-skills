@@ -8,11 +8,11 @@ name: npmscan
 # embedded in dependency files are included, such as registry URLs and scripts.
 # Non-regular checkout inputs are refused before transmission. The check is
 # warning-only and comments on findings; the full report is in the job summary.
-# Runs only for PRs labeled factory.
+# Runs only when the factory label is applied: only that event starts a run, so no skipped runs.
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    types: [labeled]
     paths:
       - factory/package.json
       - factory/package-lock.json
