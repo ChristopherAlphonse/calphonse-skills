@@ -86,7 +86,7 @@ flowchart LR
     gate1 -->|"fail"| build
     gate1-->|"pass"| review["review<br/>code, qa, test<br/>+ architecture"]
     review -->|"changes"| build
-    review -->|"all pass"| polish["polish<br/>comment-sicko, simplify"]
+    review -->|"all pass"| polish["polish<br/>comment-reaper, simplify"]
     polish --> gate2["gate again"]
     gate2 --> prove["prove<br/>prove-it-works"]
     prove -->|"fail"| build
@@ -173,7 +173,7 @@ Skill = Markdown file agent reads when task matches. Name it in prompt, type `/q
 | Review a branch end to end, get paste-ready comments       | [factory](factory/SKILL.md)                                                                                                                                                                                                                         | "/factory review main my-branch"                    |
 | Merge several reviews into one fix list                    | [reconcile-reviews](reconcile-reviews/SKILL.md)                                                                                                                                                                                                     | "Reconcile these reviews"                           |
 | Confirm work is really done                                | [prove-it-works](prove-it-works/SKILL.md)                                                                                                                                                                                                           | "Prove it works"                                    |
-| Strip noisy comments from a diff                           | [comment-sicko](comment-sicko/SKILL.md)                                                                                                                                                                                                             | "Run comment-sicko on this branch"                  |
+| Strip noisy comments from a diff                           | [comment-reaper](comment-reaper/SKILL.md)                                                                                                                                                                                                             | "Run comment-reaper on this branch"                  |
 | Write a short, accurate PR description                     | [pr-body-style](pr-body-style/SKILL.md)                                                                                                                                                                                                             | "Write the PR body"                                 |
 | Explain a change out loud to stakeholders                  | [demo-script](demo-script/SKILL.md)                                                                                                                                                                                                                 | "Write a demo script for this"                      |
 | Write or fix documentation                                 | [documentation-writer](documentation-writer/SKILL.md)                                                                                                                                                                                               | "Write a how-to for X"                              |
@@ -227,7 +227,7 @@ Review skills report. They do not edit code.
 | Skill                                     | What it does                                                                                                                                      | Use it when                                         |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | [prove-it-works](prove-it-works/SKILL.md) | Checks real result (run feature, read real value, look at real changes), not "it compiles" or agent report. Ends with UAT doc a non-developer can follow. | Task done, about to say so.                         |
-| [comment-sicko](comment-sicko/SKILL.md)   | Hunts narration, banners, commented-out code, long justifications in a diff. Workaround code needing real fix = `MUST KILL`. Reports; edits comments only on request. | Want branch free of comment clutter.                |
+| [comment-reaper](comment-reaper/SKILL.md)   | Hunts narration, banners, commented-out code, long justifications in a diff. Workaround code needing real fix = `MUST KILL`. Reports; edits comments only on request. | Want branch free of comment clutter.                |
 | [pr-body-style](pr-body-style/SKILL.md)   | Short, business-focused PR body matching real diff and check status. Keeps repo template headings.                                                | Writing, rewriting, auditing a PR description.      |
 | [factory](factory/SKILL.md)               | Chains skills above, idea to reviewed local commit. See [How the factory works](#how-the-factory-works).                                          | Whole feature end to end, you approve at two points. |
 
