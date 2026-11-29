@@ -19,6 +19,7 @@
     {"skills": ["architecture-review"], "when": "architecture review|distributed systems|reduce (infra|infrastructure) cost|find bottlenecks|simplify (my |the )?architecture|make this scalable", "reason": "architecture audit"},
     {"skills": ["demo-script"], "when": "demo script|sprint demo|show[- ]and[- ]tell|feature walkthrough|demo this", "reason": "spoken demo"},
     {"skills": ["documentation-writer"], "when": "\\bdocs\\b|documentation|\\breadme\\b|tutorial|how-to guide|diataxis|product copy", "reason": "documentation writing"},
+    {"skills": ["isometric-figures"], "when": "isometric|animated (diagram|figure|explainer)|explainer figure|show how .* works (as|with) an? (animation|figure)", "reason": "isometric animated explainer figure"},
     {"skills": ["simplify"], "when": "\\beli5\\b|plain english|say that plainly|in plain (words|language)|i don'?t follow|\\bsimplify\\b|explain as you go|teach me", "reason": "plain-language restatement or teaching"},
     {"skills": ["docker-app-sandboxing"], "when": "\\bsbx\\b|docker sandbox|microvm|sandbox(ed|ing)? (the |an? )?(agent|app)|run .* in (a )?sandbox", "reason": "isolated sandbox"},
     {"skills": ["factory"], "when": "software factory|\\bfactory\\b|idea to (a )?commit|the board\\b|drive .* end to end", "reason": "end-to-end job on the board"},
