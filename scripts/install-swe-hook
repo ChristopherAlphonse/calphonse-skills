@@ -11,6 +11,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -45,11 +46,18 @@ def save(path, data, dry):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
 
+def stale(path):
+    """An swe hook or skill path from another checkout that no longer exists, such as a deleted temporary clone."""
+    return isinstance(path, str) and path.endswith(("swe/hooks/activate", "swe/SKILL.md")) and not os.path.exists(path)
+
+
 def claude(dry):
     path = HOME / ".claude" / "settings.json"
     data = load(path)
-    changed = False
     groups = data.setdefault("hooks", {}).setdefault("SessionStart", [])
+    kept = [g for g in groups if not any(stale(h.get("command")) for h in g.get("hooks", []))]
+    changed = len(kept) != len(groups)
+    groups[:] = kept
     if not any(h.get("command") == HOOK for g in groups for h in g.get("hooks", [])):
         groups.append({"hooks": [{"type": "command", "command": HOOK}]})
         changed = True
@@ -79,9 +87,10 @@ def opencode(dry):
     path = next((p for p in (cfg / "opencode.jsonc", cfg / "opencode.json") if p.exists()), cfg / "opencode.json")
     data = load(path)
     instructions = data.setdefault("instructions", [])
-    if SKILL in instructions:
+    kept = [i for i in instructions if not stale(i)]
+    if SKILL in kept and len(kept) == len(instructions):
         return say(f"opencode: already set in {path}")
-    instructions.append(SKILL)
+    instructions[:] = kept + ([] if SKILL in kept else [SKILL])
     save(path, data, dry)
 
 
@@ -108,6 +117,9 @@ def main():
     QUIET = args.quiet
     if not os.access(HOOK, os.X_OK):
         sys.exit(f"{HOOK} is missing or not executable")
+    # A temporary clone (an agent's sandbox, a CI checkout) would leave every session pointing at a deleted folder.
+    if any(REPO.resolve().is_relative_to(Path(t).resolve()) for t in (tempfile.gettempdir(), "/tmp")):
+        return say(f"skipped: {REPO} is a temporary checkout, so its paths would not last")
     claude(args.dry_run)
     kiro(args.dry_run, args.kiro_agent)
     opencode(args.dry_run)
