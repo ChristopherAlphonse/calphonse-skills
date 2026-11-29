@@ -71,18 +71,27 @@ def route(text, files, dirty, rules=None):
         if re.search(rule["when"], t):
             add(rule["skills"], rule["reason"])
 
+    stack = detect_stack(files)
+    intent_stack = set(stack) & set(picked)  # an explicit task names its stack; other files are context
+    frontend_stack = {s for s, sufs, names in stack_rules()
+                      if sufs & TS_SUFFIXES or any(Path(n).suffix.lower() in TS_SUFFIXES for n in names)}
+    other_stack = set(stack) - frontend_stack
+
     rv = rules["review"]
     if re.search(rv["trigger"], t) and not re.search(rv["unless"], t):
         named = [n for n in rv["named"] if re.search(n["when"], t)]
         for n in named:
             add(n["skills"], n["reason"])
         if not named:
-            use = rv["frontend"] if {Path(f).suffix.lower() for f in files} & TS_SUFFIXES else rv["default"]
+            ts_files = {Path(f).suffix.lower() for f in files} & TS_SUFFIXES
+            frontend = ts_files and not other_stack and not (intent_stack - frontend_stack)
+            use = rv["frontend"] if frontend else rv["default"]
             add(use["skills"], use["reason"])
 
     if picked or re.search(rules["work"], t):
-        for s in detect_stack(files):
-            add([s], "stack of the changed files")
+        for s in stack:
+            if not intent_stack or s in intent_stack:
+                add([s], "stack of the changed files")
     return [{"skill": s, "path": f"{s}/SKILL.md", "reason": r} for s, r in picked.items()]
 
 
