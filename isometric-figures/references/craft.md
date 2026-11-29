@@ -26,6 +26,7 @@ Build recipes from solids and thin lines. Each sits on another part.
 - Static items first, in back-to-front order using the pairwise rule in `projection.md`.
 - Moving items last, if every static item they can overlap is lower than the moving part's underside. Check by comparing screen height: a part nearer the viewer than a raised beam never overlaps the beam when the beam's underside is higher than the part's top.
 - A moving part that passes both in front of and behind something is two draws: a back half before it, a front half after.
+- Worked example, a carriage passing a gate: while the carriage's front edge is left of the gate, draw the carriage before the gate bar. Once it has crossed, draw it after. Switch the DOM order only when the carriage's x crosses the gate's x.
 - Parts that hang from a mover (a rod, a carried block) are drawn inside its group, in the order they occupy space: rod, carried block, then the head that holds them.
 
 ## State styling
@@ -43,7 +44,8 @@ Fit the text to its face at its widest value. Keep it large enough to read at 1x
 ## Checks before shipping
 
 - Capture at three moments of the loop in both themes. Positions must differ and nothing may overlap wrongly.
-- Check every line end lands on something. A short script can parse paths and flag endpoints that touch no stroke, dot or outline.
+- Run `references/line-check.js` in the page. It lists lines whose two ends both touch nothing. Fix each, or mark a line that stands for printed text with `data-free`.
+- A tick may have one free end if the other end sits on its ruler strip.
 - Zoom to 4x over the subject. Add real parts wherever a region is bare.
 - Run the model alone on a known input and assert the result.
 - Confirm the page works at 390 px and with reduced motion.

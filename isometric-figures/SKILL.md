@@ -8,8 +8,6 @@ description: >
 
 The object is the explanation. Invent one machine whose working is the concept, build it from many small solid parts, and let a real model move it. Labelled boxes and arrows are the failure this skill exists to prevent.
 
-Method distilled from the Anatomy skill (MIT). No text or code is copied; this skill stands alone.
-
 ## Steps
 
 1. **Truth first.** Write the concept as a small pure model with real numbers (sizes, counts, thresholds, rules). The simulation decides what happens; the drawing only plays it back. Never put the algorithm inside animation callbacks.
@@ -26,10 +24,13 @@ Method distilled from the Anatomy skill (MIT). No text or code is copied; this s
 ## Look
 
 - Solid, not wireframe. Every part is filled and painted in order; nothing shows through.
-- Four side tones by facing, a lighter top, a bevel on the top edge, a soft shadow under the base and under anything lifted.
-- Monochrome. Tone encodes role: base darkest, structure mid, subject lightest, and exactly one part is the bright accent the eye follows.
-- Colour only for state: green for success or match, red for failure or eviction. Use a CSS state attribute on the part (`data-s="ok"`), never a rebuilt path.
+- One tone per visible side face (two at azimuth 30 to 60 degrees, up to four on a rotated camera), a lighter top, a bevel on the top edge, a soft shadow under the base and under anything lifted.
+- Monochrome. Tone encodes role: base darkest, structure mid, subject lightest.
+- The one bright accent is the part that carries the concept's state: the lock, the carried block, the active slot. Pick it by asking what the viewer should watch, never for contrast alone.
+- Colour only for state: green for success, match or open; red for failure, mismatch, eviction or blocked. A lock held or refused counts as state. Use a CSS state attribute on the part (`data-s="ok"`), never a rebuilt path.
+- Make the state readable without the readout: a viewer should see who holds the lock, which slot matched, which gate is closed, from colour and position alone.
 - Thin lines (about 0.6 px), screws as tiny dots, ruler ticks every 4 to 5 units with a longer one every fifth, knurling on knobs, a label plate.
+- Detail floor: at least 40 parts, and every large face carries something real (a seam, a ruler strip, a plate, a row of screws, an end stop). A plain slab wider than a third of the figure is unfinished.
 - Words stay out of the drawing except short text that is the data itself (a block number, a tag) and at most a few tiny engraved zone names.
 
 ## Rules that get figures rejected
@@ -46,11 +47,16 @@ Method distilled from the Anatomy skill (MIT). No text or code is copied; this s
 
 - **It moves without being touched.** An idle loop starts on load. Waiting for Play makes a figure look static. Reduced motion shows one still frame and offers Step.
 - Constant speed for travel, so distance stands for time. A longer path takes proportionally longer.
+- Put ease in the model (an acceleration cap and braking near the goal), not in the renderer, so the numbers and the picture cannot disagree.
 - Ease starts and stops. No bounce, no elastic overshoot.
-- Pause when offscreen. Finish the current action on Pause instead of freezing mid-move.
+- Pause when offscreen. "Finish the current action" means: let every move already in flight arrive, freeze the model's timers, then stop once every part is at rest. Never freeze mid-move.
+- Reduced motion: run the model forward a few seconds so the still frame shows something happening (contention, a hit, a miss), start paused, and let Step advance it.
+- A failed invariant stops the loop visibly (the readout says so). Never throw inside the animation frame and freeze silently.
 - Controls only where they add value: Play/Pause, Step, Restart, speed.
 - Every number on screen comes from the same model that moves the parts.
 - Use nested group transforms: gantry, then head, then pin, each translating its children, so axes compose.
+- Output a theme-aware page: an explicit theme attribute wins, then the system preference, in one file.
+- The card's corner text (figure number, title, readout) lives in HTML rows around the SVG, not inside it, so it stays readable on a phone. At 390 px the figure fills the card width.
 
 ## Completion
 
@@ -59,7 +65,7 @@ Done when all of these hold:
 - The model is correct and has a one-line self-check (an assertion on a known sequence).
 - The idle loop runs, resets cleanly and can be replayed.
 - A screenshot at three moments of motion shows the parts in different places, in both light and dark themes.
-- No part is hidden wrongly, no line floats, the console is clean.
+- No part is hidden wrongly, no line floats (run `references/line-check.js` and read what it lists), the console is clean.
 - At 4x zoom no region is bare: each area has a real part (a screw, a seam, a tick, a plate).
 - The page works at 390 px wide and keeps a visible keyboard focus.
 
@@ -74,3 +80,4 @@ Done when all of these hold:
 
 - `references/craft.md`: parts recipes, tones, painter's order, text on faces, themes, state styling, checks.
 - `references/projection.md`: a minimal projection, box solid and depth-order code to start from.
+- `references/line-check.js`: a floating-line check to run in the page.
