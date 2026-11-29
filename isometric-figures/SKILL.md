@@ -1,0 +1,76 @@
+---
+name: isometric-figures
+description: >
+  Build an animated isometric SVG figure that explains a technical idea as one real physical machine (a gantry, a lock, a rack of drawers, a test rig), with solid shaded parts, correct painter's order, a framed card, a live readout, and motion that autoplays and is driven by the real model. Use for an explainer figure, an animated or isometric diagram, or a "show how X works" illustration for docs, a blog post or a landing page.
+---
+
+# Isometric figures
+
+The object is the explanation. Invent one machine whose working is the concept, build it from many small solid parts, and let a real model move it. Labelled boxes and arrows are the failure this skill exists to prevent.
+
+Method distilled from the Anatomy skill (MIT). No text or code is copied; this skill stands alone.
+
+## Steps
+
+1. **Truth first.** Write the concept as a small pure model with real numbers (sizes, counts, thresholds, rules). The simulation decides what happens; the drawing only plays it back. Never put the algorithm inside animation callbacks.
+2. **Pick the machine.** One sentence: "X moves, which means Y." Test the mapping by asking what each part stands for. A part with no meaning is decoration, remove it.
+   - Axes can carry meaning. A lane position can be a key, a distance can be latency.
+3. **Parts list before geometry.** Write 40 or more parts, grouped: base (plate, feet, groove, screws), structure (rails, posts, stops), mechanism (carriage, plunger, head), controls (knob, lamp), and the subject itself. Every part sits on another part. Recipes: `references/craft.md`.
+4. **Camera and scale.** World units are about 1 px, x and y on the floor, z up. Default azimuth 30 to 45 degrees, elevation 30. Fit the projection to every extreme point so the figure fills 55 to 65 percent of its card. Code: `references/projection.md`.
+5. **Draw static art once.** Build every static path at startup. Moving parts are built at a rest position and moved with a group transform. Rebuild only parts whose shape changes.
+6. **Paint back to front, bottom to top.** Parts that move are drawn in the slot where they physically sit. If a part can pass both in front of and behind something, split it into a back half and a front half. Rules: `references/craft.md`.
+7. **Frame it.** A card with the figure number at top left, a short title at top right, the interaction hint at bottom left and a live readout at bottom right. Legend keys and a one-paragraph caption sit below the card.
+8. **Make it live.** See Motion below.
+9. **Verify, then ship.** See Completion.
+
+## Look
+
+- Solid, not wireframe. Every part is filled and painted in order; nothing shows through.
+- Four side tones by facing, a lighter top, a bevel on the top edge, a soft shadow under the base and under anything lifted.
+- Monochrome. Tone encodes role: base darkest, structure mid, subject lightest, and exactly one part is the bright accent the eye follows.
+- Colour only for state: green for success or match, red for failure or eviction. Use a CSS state attribute on the part (`data-s="ok"`), never a rebuilt path.
+- Thin lines (about 0.6 px), screws as tiny dots, ruler ticks every 4 to 5 units with a longer one every fifth, knurling on knobs, a label plate.
+- Words stay out of the drawing except short text that is the data itself (a block number, a tag) and at most a few tiny engraved zone names.
+
+## Rules that get figures rejected
+
+- **Abstract stacks.** Floating slabs that mean "layers" read as nothing. Use drawers, trays, cards in a holder.
+- **One big plain slab.** Split it: base, carriage, parts, groove, screws.
+- **Blueprint furniture.** No leader lines, balloons, dimension arrows or dashed hidden edges in the drawing.
+- **Lines that end in mid air.** Every line ends on a face, another line, an outline or a terminal dot. Only a needle tail or a printed-text rule may stop on a bare face.
+- **A texture that stops dead.** Ribs, seams, grooves and rule lines end on a real edge or fade out.
+- **Parts that pass through each other.** A moving part never intersects a static one in any frame. Keep clearance, or make the contact flush.
+- **Fixing order by eye.** Nudging a depth key until one screenshot looks right breaks another pose. Reason from separating planes (see craft).
+
+## Motion
+
+- **It moves without being touched.** An idle loop starts on load. Waiting for Play makes a figure look static. Reduced motion shows one still frame and offers Step.
+- Constant speed for travel, so distance stands for time. A longer path takes proportionally longer.
+- Ease starts and stops. No bounce, no elastic overshoot.
+- Pause when offscreen. Finish the current action on Pause instead of freezing mid-move.
+- Controls only where they add value: Play/Pause, Step, Restart, speed.
+- Every number on screen comes from the same model that moves the parts.
+- Use nested group transforms: gantry, then head, then pin, each translating its children, so axes compose.
+
+## Completion
+
+Done when all of these hold:
+
+- The model is correct and has a one-line self-check (an assertion on a known sequence).
+- The idle loop runs, resets cleanly and can be replayed.
+- A screenshot at three moments of motion shows the parts in different places, in both light and dark themes.
+- No part is hidden wrongly, no line floats, the console is clean.
+- At 4x zoom no region is bare: each area has a real part (a screw, a seam, a tick, a plate).
+- The page works at 390 px wide and keeps a visible keyboard focus.
+
+## Good and bad
+
+- Good: a head on a beam probes numbered slots; a miss sends it down a long rail to a far bay and back. Distance is latency, lanes are keys.
+- Bad: three labelled rectangles joined by arrows with the word "cache" on one.
+- Good: state shown by a slot turning green or red, driven by `data-s`.
+- Bad: colour used on every part "for clarity".
+
+## References
+
+- `references/craft.md`: parts recipes, tones, painter's order, text on faces, themes, state styling, checks.
+- `references/projection.md`: a minimal projection, box solid and depth-order code to start from.
