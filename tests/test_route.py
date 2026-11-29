@@ -54,6 +54,16 @@ class Route(unittest.TestCase):
         self.assertEqual(picks("hello", ["a.py"]), [])
         self.assertEqual(picks("fix the bug", ["a.py"]), ["python"])
 
+    def test_an_explicit_stack_wins_over_other_files_in_the_diff(self):
+        self.assertEqual(picks("write python", ["app.py", "web/ui.ts"]), ["python"])
+        self.assertEqual(picks("review dotnet", ["Api/Program.cs", "Api/Api.csproj", "web/ui.ts"]),
+                         ["dotnet", "factory", "review-blind-spots"])
+
+    def test_a_ts_file_next_to_dotnet_does_not_pick_frontend_reviewers(self):
+        picked = picks("review dotnet", ["Api/Program.cs", "web/ui.ts"])
+        self.assertNotIn("code-review-frontend", picked)
+        self.assertNotIn("typescript-strict-style", picked)
+
     def test_git_state_rule(self):
         self.assertEqual(picks("all done"), [])
         self.assertEqual(picks("all done", dirty=True), ["prove-it-works"])
