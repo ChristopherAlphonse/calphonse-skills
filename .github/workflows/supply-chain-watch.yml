@@ -2,11 +2,11 @@ name: Supply-Chain Watch
 
 # Audits the factory/ npm project when a PR is labeled factory. The IOC,
 # advisory-source and workflow-hardening scripts live at the repo root and run
-# without network calls.
+# without network calls. Only the label event starts a run: no skipped runs for unlabeled PRs.
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    types: [labeled]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
