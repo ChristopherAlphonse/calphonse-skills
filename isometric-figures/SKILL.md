@@ -10,14 +10,14 @@ The object is the explanation. Invent one machine whose working is the concept, 
 
 ## Steps
 
-1. **Truth first.** Write the concept as a small pure model with real numbers (sizes, counts, thresholds, rules). The simulation decides what happens; the drawing only plays it back. Never put the algorithm inside animation callbacks.
+1. **Truth first.** Write the concept as a small pure model with real numbers (sizes, counts, thresholds, rules), then ship it as an actual JavaScript `calc(input)` that returns those numbers. The simulation decides what happens; the drawing only plays it back. Never hand-type a result into the art or the readout, and never put the algorithm inside animation callbacks. Assert `calc` against a known input before the figure runs.
 2. **Pick the machine.** One sentence: "X moves, which means Y." Test the mapping by asking what each part stands for. A part with no meaning is decoration, remove it.
    - Axes can carry meaning. A lane position can be a key, a distance can be latency.
 3. **Parts list before geometry.** Write 40 or more parts, grouped: base (plate, feet, groove, screws), structure (rails, posts, stops), mechanism (carriage, plunger, head), controls (knob, lamp), and the subject itself. Every part sits on another part. Recipes: `references/craft.md`.
 4. **Camera and scale.** World units are about 1 px, x and y on the floor, z up. Default azimuth 30 to 45 degrees, elevation 30. Fit the projection to every extreme point so the figure fills 55 to 65 percent of its card. Code: `references/projection.md`.
 5. **Draw static art once.** Build every static path at startup. Moving parts are built at a rest position and moved with a group transform. Rebuild only parts whose shape changes.
 6. **Paint back to front, bottom to top.** Parts that move are drawn in the slot where they physically sit. If a part can pass both in front of and behind something, split it into a back half and a front half. Rules: `references/craft.md`.
-7. **Frame it.** A card with the figure number at top left, a short title at top right, the interaction hint at bottom left and a live readout at bottom right. Legend keys and a one-paragraph caption sit below the card.
+7. **Frame it.** A card with the figure number at top left, a short title at top right, the interaction hint at bottom left and a live readout at bottom right. Legend keys and a one-paragraph caption sit below the card. Let the card scale with the viewport instead of sitting at a fixed narrow width: a cap around 1400 px makes the figure readable on an ultrawide screen without making it taller than a laptop viewport. The caption uses the full card width, not a `ch`-limited column.
 8. **Make it live.** See Motion below.
 9. **Verify, then ship.** See Completion.
 
@@ -42,6 +42,8 @@ The object is the explanation. Invent one machine whose working is the concept, 
 - **A texture that stops dead.** Ribs, seams, grooves and rule lines end on a real edge or fade out.
 - **Parts that pass through each other.** A moving part never intersects a static one in any frame. Keep clearance, or make the contact flush.
 - **Fixing order by eye.** Nudging a depth key until one screenshot looks right breaks another pose. Reason from separating planes (see craft).
+- **Numbers with no calculation.** An index, count or result typed into the markup instead of returned by a JS `calc` and read back by the renderer.
+- **A card stuck at phone width.** A narrow fixed max-width that forces zoom on a wide monitor, or a caption narrowed to a `ch` column while the card is wide.
 
 ## Motion
 
@@ -62,12 +64,12 @@ The object is the explanation. Invent one machine whose working is the concept, 
 
 Done when all of these hold:
 
-- The model is correct and has a one-line self-check (an assertion on a known sequence).
+- The model is a runnable JS `calc` and is correct, with a one-line self-check (an assertion on a known sequence).
 - The idle loop runs, resets cleanly and can be replayed.
 - A screenshot at three moments of motion shows the parts in different places, in both light and dark themes.
 - No part is hidden wrongly, no line floats (run `references/line-check.js` and read what it lists), the console is clean.
 - At 4x zoom no region is bare: each area has a real part (a screw, a seam, a tick, a plate).
-- The page works at 390 px wide and keeps a visible keyboard focus.
+- The page works at 390 px wide, scales up on a wide viewport without horizontal overflow, and keeps a visible keyboard focus.
 
 ## Good and bad
 

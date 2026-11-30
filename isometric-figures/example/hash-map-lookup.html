@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fig. 01 — How a hash map finds a key</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); font: 14px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+  .fig {
+    --bg:#ece9e2; --card:#fbfaf6; --ink:#26241f; --muted:#6b665d; --line:#c9c3b7; --onface:#2a2824;
+    --base-x:#4d4c49; --base-y:#5c5b57; --base-top:#77756f;
+    --struct-x:#85837d; --struct-y:#96948d; --struct-top:#b9b6ae;
+    --subject-x:#bdbab1; --subject-y:#d0cdc4; --subject-top:#eae7de;
+    --plate-x:#a9a69d; --plate-y:#bcb9b0; --plate-top:#dedbd2;
+    --groove-x:#6a6863; --groove-y:#74726d; --groove-top:#8d8b85;
+    --lamp-x:#7a7872; --lamp-y:#8b8983; --lamp-top:#a8a69f;
+    --accent:#2f6fb0; --ok:#2f8f5b; --bad:#c24a3e;
+    --edge:rgba(30,28,25,.42); --shadow:rgba(40,36,30,.20);
+    background: var(--bg); color: var(--ink); min-height: 100vh; padding: 22px 18px 40px;
+  }
+  .fig[data-theme="dark"] {
+    --bg:#14161a; --card:#1c1f24; --ink:#e8e6e0; --muted:#9a9a95; --line:#343941; --onface:#15181c;
+    --base-x:#2b2e33; --base-y:#34383e; --base-top:#474c53;
+    --struct-x:#43484f; --struct-y:#4e545c; --struct-top:#666d76;
+    --subject-x:#6d747d; --subject-y:#7b828b; --subject-top:#9ba2ab;
+    --plate-x:#5d646c; --plate-y:#6b727b; --plate-top:#878e97;
+    --groove-x:#22262b; --groove-y:#292d33; --groove-top:#383d44;
+    --lamp-x:#3a3f46; --lamp-y:#444a52; --lamp-top:#5c636c;
+    --accent:#6fb4ff; --ok:#52c98a; --bad:#f07a6c;
+    --edge:rgba(230,235,240,.30); --shadow:rgba(0,0,0,.45);
+  }
+  .wrap { max-width: min(100%, 1400px); margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 10px 30px var(--shadow); }
+  .row { display:flex; gap:12px; justify-content:space-between; align-items:baseline; }
+  .figNo, .title, .hint, .readout { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  .figNo { color: var(--muted); font-weight: 700; }
+  .title { color: var(--ink); font-weight: 700; text-align: right; }
+  .stage { margin: 10px 0 6px; }
+  svg { display:block; width:100%; height:auto; }
+  .hint { color: var(--muted); }
+  .readout { color: var(--ink); text-align:right; font-variant-numeric: tabular-nums; text-transform:none; letter-spacing:.02em; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  button { font:inherit; font-size:12px; padding:5px 11px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .legend { display:flex; flex-wrap:wrap; gap:16px; margin:16px 0 8px; color:var(--muted); font-size:12px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .chip { width:11px; height:11px; border-radius:2px; border:1px solid var(--edge); }
+  .chip.probe { background:var(--accent); } .chip.hit { background:var(--ok); } .chip.miss { background:var(--bad); }
+  .caption { color:var(--muted); margin:8px 0 0; font-size:13px; }
+  .check { color:var(--muted); font-size:11px; margin:10px 0 0; font-variant-numeric:tabular-nums; }
+
+  .solid polygon { stroke:var(--edge); stroke-width:.55px; stroke-linejoin:round; }
+  .t-base .xf{fill:var(--base-x)} .t-base .yf{fill:var(--base-y)} .t-base .tp{fill:var(--base-top)}
+  .t-struct .xf{fill:var(--struct-x)} .t-struct .yf{fill:var(--struct-y)} .t-struct .tp{fill:var(--struct-top)}
+  .t-subject .xf{fill:var(--subject-x)} .t-subject .yf{fill:var(--subject-y)} .t-subject .tp{fill:var(--subject-top)}
+  .t-plate .xf{fill:var(--plate-x)} .t-plate .yf{fill:var(--plate-y)} .t-plate .tp{fill:var(--plate-top)}
+  .t-groove .xf{fill:var(--groove-x)} .t-groove .yf{fill:var(--groove-y)} .t-groove .tp{fill:var(--groove-top)}
+  .t-lamp .xf{fill:var(--lamp-x)} .t-lamp .yf{fill:var(--lamp-y)} .t-lamp .tp{fill:var(--lamp-top)}
+  .faceText { fill:var(--onface); font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight:600; }
+  .faceText.dim { opacity:.62; }
+  .rule { fill:none; stroke:var(--edge); stroke-width:.55px; }
+  .rule.zero { stroke:var(--ink); }
+  .dot { fill:var(--onface); opacity:.72; }
+  .disc { fill:var(--plate-top); stroke:var(--edge); stroke-width:.55px; }
+  .discInner { fill:var(--groove-top); stroke:var(--edge); stroke-width:.55px; }
+  .lens { fill:var(--groove-top); stroke:var(--edge); stroke-width:.55px; transition:fill .12s linear; }
+
+  .bin[data-s="scan"] .card .tp { fill:color-mix(in srgb, var(--subject-top) 58%, var(--accent)); }
+  .bin[data-s="ok"] .card .tp { fill:color-mix(in srgb, var(--subject-top) 42%, var(--ok)); }
+  .bin[data-s="bad"] .card .tp { fill:color-mix(in srgb, var(--subject-top) 52%, var(--bad)); }
+  .comp[data-s="scan"] .lens { fill:var(--accent); }
+  .comp[data-s="ok"] .lens { fill:var(--ok); }
+  .comp[data-s="bad"] .lens { fill:var(--bad); }
+  .bucketLamp[data-s="ok"] .tp { fill:var(--ok); }
+  .bucketLamp[data-s="bad"] .tp { fill:var(--bad); }
+  .hashLamp[data-s="ok"] .tp { fill:var(--ok); }
+  .valueBlock { opacity:0; }
+</style>
+</head>
+<body>
+<main class="fig" id="fig" data-theme="light">
+ <div class="wrap">
+  <div class="card">
+   <div class="row top"><span class="figNo">FIG. 01</span><span class="title">Hash map &middot; find a key</span></div>
+   <div class="stage"><svg id="svg" viewBox="0 0 760 470" role="img" aria-label="An isometric bucket rack. A key slug is hashed into a bucket number, a gantry carries a probe to that bucket, and the probe compares stored keys until it finds a match or reaches the end of the chain."></svg></div>
+   <div class="row bottom"><span class="hint" id="hint">Idle loop runs on load &middot; Space steps &middot; click a control</span><span class="readout" id="readout">&nbsp;</span></div>
+  </div>
+  <div class="controls">
+   <button id="play" type="button">Pause</button>
+   <button id="step" type="button">Step</button>
+   <button id="restart" type="button">Restart</button>
+   <button id="speed" type="button">Speed 1&times;</button>
+   <button id="theme" type="button">Theme: auto</button>
+  </div>
+  <div class="legend">
+   <span><i class="chip probe"></i> probe comparing</span>
+   <span><i class="chip hit"></i> key match</span>
+   <span><i class="chip miss"></i> key mismatch / miss</span>
+  </div>
+  <p class="caption">The key slug is pressed into a hash, which prints a bucket number. A gantry carries the probe to that numbered bucket; distance along the rail is the seek. Inside the bucket the probe steps down the chain of entry cards, comparing stored keys one at a time. A match lights the card green and pushes its value into the chute. Reaching the end of the chain with no match lights the visited cards red — that is the miss, and it costs a full scan.</p>
+  <p class="check" id="check"></p>
+ </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (n, a = {}) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const $ = (s) => document.querySelector(s);
+
+  // ---- Pure model: the hash map ------------------------------------------------
+  const CAP = 8, SLOTS = 2;
+  const hash32 = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const DATA = [['ice',4],['sun',9],['map',2],['oak',7],['zen',5],['jam',3],['gem',8],['key',1],['fig',12],['owl',6],['fox',11],['bee',15],['dew',10]];
+  const table = Array.from({length:CAP}, () => []);
+  for (const [key,value] of DATA) table[hash32(key) % CAP].push({key,value});
+  const lookup = (key) => {
+    const idx = hash32(key) % CAP, chain = table[idx];
+    let slot = -1;
+    for (let i = 0; i < chain.length; i++) if (chain[i].key === key) { slot = i; break; }
+    return {key, idx, chain, slot, value: slot >= 0 ? chain[slot].value : null};
+  };
+  const QUERIES = ['fig','owl','bee','nope'];
+
+  function assert(ok, msg) { if (!ok) throw new Error(msg); }
+  let checkText = '';
+  try {
+    assert(hash32('fig') % CAP === 5 && lookup('fig').slot === 0 && lookup('fig').value === 12, 'fig');
+    assert(lookup('owl').idx === 5 && lookup('owl').slot === 1 && lookup('owl').value === 6, 'owl');
+    assert(lookup('bee').idx === 7 && lookup('bee').slot === 0, 'bee');
+    assert(lookup('nope').idx === 1 && lookup('nope').slot === -1, 'miss');
+    assert(table.every(b => b.length <= SLOTS), 'capacity');
+    checkText = 'model self-check ✓ 5 assertions pass · ' + table.map(b=>b.length).join('/') + ' entries per bucket';
+  } catch (err) { checkText = 'self-check FAILED: ' + err.message; }
+
+  // ---- Motion profiles: acceleration cap + braking live in the model -----------
+  const makeProfile = (D, v, a) => {
+    D = Math.abs(D);
+    const dAcc = v*v/(2*a);
+    if (D <= 2*dAcc) { const ta = Math.sqrt(D/a); return {D,v,a,ta,cruise:0,T:2*ta,tri:true}; }
+    const ta = v/a, cruise = (D - 2*dAcc)/v;
+    return {D,v,a,ta,cruise,T:2*ta + cruise,tri:false};
+  };
+  const sampleP = (p, t) => {
+    t = clamp(t, 0, p.T);
+    const {v,a,ta,cruise,tri} = p;
+    if (t <= ta) return .5*a*t*t;
+    if (tri) { const td = t-ta; return .5*a*ta*ta + v*td - .5*a*td*td; }
+    if (t <= ta+cruise) return .5*a*ta*ta + v*(t-ta);
+    const td = t-ta-cruise;
+    return .5*a*ta*ta + v*cruise + v*td - .5*a*td*td;
+  };
+
+  const PROBE_D = 4.3;
+  const slotY = [8.6, 12.6];
+  const bucketX = (i) => 10 + 12*i;
+
+  function buildRun(key, qi) {
+    const hit = lookup(key), idx = hit.idx, tx = bucketX(idx);
+    const feedP = makeProfile(2.24,8,35), travelP = makeProfile(tx,78,190);
+    const lowerP = makeProfile(PROBE_D,12,60), stepP = makeProfile(4,12,60);
+    const resultP = makeProfile(2.2,8,40), backP = makeProfile(tx,95,230);
+    const cmpCount = hit.slot >= 0 ? hit.slot+1 : hit.chain.length;
+    const segs = []; let t = 0;
+    const add = (phase,dur,extra={}) => { segs.push({phase,start:t,dur,...extra}); t += dur; };
+    add('feed', Math.round(feedP.T*1000));
+    add('hash', 1000);
+    add('travel', Math.round(travelP.T*1000));
+    add('lower', Math.round(lowerP.T*1000));
+    for (let i=0;i<cmpCount;i++) {
+      add('compare', 760, {slot:i});
+      if (i<cmpCount-1) add('step', Math.round(stepP.T*1000), {from:i,to:i+1});
+    }
+    add('result', hit.slot>=0 ? 1500 : 1250);
+    add('reset', 380 + Math.round(backP.T*1000));
+    return {key,qi,hit,idx,tx,segs,total:t,feedP,travelP,lowerP,stepP,resultP,backP,cmpCount};
+  }
+  const runs = QUERIES.map(buildRun);
+
+  function sampleAt(run, t) {
+    t = clamp(t, 0, run.total);
+    const st = {
+      key:run.key, idx:run.idx, x:0, headY:slotY[0], probeD:0, dial:0, ticket:0, slugZ:9.5,
+      compState:'', hashState:'', resultSlide:0, phase:'', u:0, slot:null,
+      cardStates:Array.from({length:CAP}, () => Array(SLOTS).fill(''))
+    };
+    let lastSlot = 0;
+    for (const seg of run.segs) {
+      if (t < seg.start) break;
+      const lt = clamp((t-seg.start)/1000, 0, seg.dur/1000);
+      const u = clamp((t-seg.start)/seg.dur, 0, 1);
+      st.phase = seg.phase; st.u = u;
+      switch (seg.phase) {
+        case 'feed': st.slugZ = 9.5 - 2.24*sampleP(run.feedP, lt); break;
+        case 'hash':
+          st.slugZ = 7.26; st.dial = u*run.idx*Math.PI/4; st.ticket = u;
+          st.hashState = u > .85 ? 'ok' : '';
+          break;
+        case 'travel': st.slugZ = 7.26; st.ticket = 1; st.x = sampleP(run.travelP, lt); break;
+        case 'lower': st.x = run.tx; st.slugZ = 7.26; st.ticket = 1; st.probeD = sampleP(run.lowerP, lt); break;
+        case 'compare': {
+          st.x = run.tx; st.slugZ = 7.26; st.ticket = 1; st.probeD = PROBE_D;
+          st.headY = slotY[seg.slot]; st.slot = seg.slot; lastSlot = seg.slot;
+          for (let i=0;i<seg.slot;i++) st.cardStates[run.idx][i] = 'bad';
+          const match = run.hit.chain[seg.slot] && run.hit.chain[seg.slot].key === run.key;
+          st.cardStates[run.idx][seg.slot] = u < .62 ? 'scan' : (match?'ok':'bad');
+          st.compState = u < .62 ? 'scan' : (match?'ok':'bad');
+          break;
+        }
+        case 'step':
+          st.x = run.tx; st.slugZ = 7.26; st.ticket = 1; st.probeD = PROBE_D;
+          st.headY = slotY[seg.from] + (slotY[seg.to]-slotY[seg.from])*sampleP(run.stepP,lt)/4;
+          break;
+        case 'result':
+          st.x = run.tx; st.slugZ = 7.26; st.ticket = 1; st.probeD = PROBE_D;
+          st.headY = slotY[lastSlot]; st.slot = lastSlot;
+          for (let i=0;i<=lastSlot && i<run.hit.chain.length;i++) st.cardStates[run.idx][i] = run.hit.slot===i ? 'ok' : 'bad';
+          st.compState = run.hit.slot>=0 ? 'ok' : 'bad';
+          st.resultSlide = run.hit.slot>=0 ? sampleP(run.resultP,lt) : 0;
+          break;
+        case 'reset':
+          st.slugZ = 7.26 + 2.24*u; st.ticket = 1-u; st.dial = run.idx*Math.PI/4*(1-u);
+          st.x = run.tx - sampleP(run.backP,lt); st.probeD = PROBE_D*(1-u); st.headY = slotY[0];
+          st.resultSlide = run.hit.slot>=0 ? 2.2*(1-u) : 0;
+          if (u < .6) {
+            for (let i=0;i<=lastSlot && i<run.hit.chain.length;i++) st.cardStates[run.idx][i] = run.hit.slot===i ? 'ok' : 'bad';
+            st.compState = run.hit.slot>=0 ? 'ok' : 'bad';
+          }
+          break;
+      }
+    }
+    return st;
+  }
+
+  // ---- Isometric camera ---------------------------------------------------------
+  const W=760, H=470, PAD=24, AZ=34*Math.PI/180, EL=29*Math.PI/180;
+  function camera(s, ox, oy) {
+    const ca=Math.cos(AZ), sa=Math.sin(AZ), ce=Math.cos(EL), se=Math.sin(EL);
+    return {
+      to:(x,y,z)=>[ox+s*(x*ca-y*sa), oy+s*((x*sa+y*ca)*se - z*ce)],
+      depth:(x,y)=>x*sa+y*ca
+    };
+  }
+  const c1 = camera(1,0,0), ext=[];
+  for (const x of [-9,115]) for (const y of [-4,24]) for (const z of [-2.6,15]) ext.push(c1.to(x,y,z));
+  const xs=ext.map(p=>p[0]), ys=ext.map(p=>p[1]);
+  const scale = Math.min((W-2*PAD)/(Math.max(...xs)-Math.min(...xs)), (H-2*PAD)/(Math.max(...ys)-Math.min(...ys)));
+  const cam = camera(scale, W/2-scale*(Math.max(...xs)+Math.min(...xs))/2, H/2-scale*(Math.max(...ys)+Math.min(...ys))/2);
+  const P = (x,y,z) => cam.to(x,y,z);
+  const poly = pts => pts.map(p=>p.join(',')).join(' ');
+  const off = (dx,dy,dz) => { const q=P(dx,dy,dz), o=P(0,0,0); return [q[0]-o[0], q[1]-o[1]]; };
+  const tr = (v) => `translate(${v[0].toFixed(2)} ${v[1].toFixed(2)})`;
+
+  function boxPoints(x,y,z,w,d,h) {
+    return {
+      top: poly([P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h)]),
+      xf:  poly([P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x+w,y,z+h)]),
+      yf:  poly([P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x,y+d,z+h)])
+    };
+  }
+  function solid(g,x,y,z,w,d,h,tone,cls='') {
+    const G = el('g',{class:`solid t-${tone} ${cls}`}), B = boxPoints(x,y,z,w,d,h);
+    G.append(el('polygon',{class:'xf',points:B.xf}), el('polygon',{class:'yf',points:B.yf}), el('polygon',{class:'tp',points:B.top}));
+    g.append(G); return G;
+  }
+  function faceMatrix(x,y,z) {
+    const o=P(x,y,z), ux=P(x+1,y,z), uy=P(x,y+1,z);
+    return `matrix(${(ux[0]-o[0]).toFixed(4)} ${(ux[1]-o[1]).toFixed(4)} ${(uy[0]-o[0]).toFixed(4)} ${(uy[1]-o[1]).toFixed(4)} ${o[0].toFixed(2)} ${o[1].toFixed(2)})`;
+  }
+  function text(g,x,y,z,str,o={}) {
+    const t=el('text',{class:`faceText ${o.cls||''}`, transform:faceMatrix(x,y,z), 'font-size':o.size||2.2,
+      'text-anchor':o.anchor||'start', 'dominant-baseline':'middle'});
+    t.textContent=str; g.append(t); return t;
+  }
+  function seg(g,x1,y1,z1,x2,y2,z2,cls='rule') {
+    const a=P(x1,y1,z1), b=P(x2,y2,z2);
+    return g.append(el('path',{class:cls, d:`M ${a[0].toFixed(2)} ${a[1].toFixed(2)} L ${b[0].toFixed(2)} ${b[1].toFixed(2)}`}));
+  }
+  function dot(g,x,y,z,r=.35) { const p=P(x,y,z); return g.append(el('circle',{class:'dot',cx:p[0].toFixed(2),cy:p[1].toFixed(2),r:(r*scale).toFixed(2)})); }
+  function disc(g,x,y,z,r,inner=false) { return g.append(el('ellipse',{class:inner?'discInner':'disc',cx:0,cy:0,rx:(r*scale).toFixed(2),ry:(r*scale).toFixed(2),transform:faceMatrix(x,y,z)})); }
+
+  // ---- Draw the machine, back to front -----------------------------------------
+  const svg = $('#svg');
+  svg.append(el('defs',{},[]));
+  const defs = svg.querySelector('defs');
+  const filter = el('filter',{id:'soft',x:'-30%',y:'-30%',width:'160%',height:'160%'});
+  filter.append(el('feGaussianBlur',{stdDeviation:'3.5'})); defs.append(filter);
+
+  const L = {};
+  for (const k of ['shadow','base','hash','backRail','backG','buckets','frontRail','frontG','overlay']) { L[k]=el('g',{class:'layer '+k}); svg.append(L[k]); }
+
+  // Soft shadow under the base.
+  L.shadow.append(el('polygon',{points:poly([P(-9,-4,-2.5),P(115,-4,-2.5),P(115,24,-2.5),P(-9,24,-2.5)]),fill:'var(--shadow)',filter:'url(#soft)'}));
+
+  // Base: feet, plate, inset groove, screws, ruler strip and ticks.
+  for (const x of [-6,108]) for (const y of [0,20]) {
+    solid(L.base,x-2,y-2,-3.2,4,4,1,'base');
+    solid(L.base,x-1.2,y-1.2,-2.2,2.4,2.4,1,'base');
+  }
+  solid(L.base,-9,-4,-2,124,28,2,'base');
+  solid(L.base,-5,0,0,116,20,.14,'groove');
+  for (const x of [-7,113]) for (const y of [-2,22]) { dot(L.base,x,y,.06,.42); dot(L.base,x,y,.06,.18); }
+  solid(L.base,-8,4.2,.14,118,1.2,.16,'plate');
+  for (let i=0;i<CAP;i++) { seg(L.base,bucketX(i),4.2,.32,bucketX(i),5.25,.32, i===0?'rule zero':'rule'); }
+  for (let x=-6;x<=112;x+=4) seg(L.base,x,4.2,.32,x,4.75,.32,'rule');
+
+  // Hash unit: housing, hopper, top plate, encoder dial, ticket slot, lamp, label.
+  solid(L.hash,-8,6,0,11,11,4.6,'struct');
+  solid(L.hash,-7,7,4.6,9,9,.42,'plate');
+  solid(L.hash,-6,8,5.02,4.5,5,2.1,'base');
+  solid(L.hash,-5.2,8.8,7.12,2.9,3.4,.12,'groove');
+  for (const x of [-5.6,-2.2]) for (const y of [8.4,12.6]) dot(L.hash,x,y,7.14,.22);
+  const slugG = el('g',{class:'slug'});
+  L.hash.append(slugG);
+  solid(slugG,-5,9.8,0,2.4,2.2,.7,'subject','keySlug');
+  const slugText = text(slugG,-3.8,10.9,.7,'',{size:1.75,anchor:'middle'});
+  const dialX=.6, dialY=14.2, dialZ=5.06;
+  disc(L.hash,dialX,dialY,dialZ,1.85);
+  disc(L.hash,dialX,dialY,dialZ+.03,1.35,true);
+  for (let i=0;i<8;i++) { const a=i*Math.PI/4; seg(L.hash,dialX,dialY,dialZ+.05,dialX+1.25*Math.cos(a),dialY+1.25*Math.sin(a),dialZ+.05,'rule'); }
+  dot(L.hash,dialX,dialY,dialZ+.07,.3);
+  const needle = el('path',{class:'rule zero',id:'needle'}); L.hash.append(needle);
+  solid(L.hash,3,9,1.9,.3,3,1.4,'groove');
+  const ticketG = el('g',{class:'ticket'}); L.hash.append(ticketG);
+  solid(ticketG,3.1,9.1,2.05,3.2,2.6,.5,'plate');
+  const ticketText = text(ticketG,4.7,10.4,2.55,'0',{size:2.2,anchor:'middle'});
+  const hashLamp = el('g',{class:'hashLamp','data-s':''}); L.hash.append(hashLamp);
+  solid(hashLamp,1.2,7.1,5.05,1.1,1.1,.8,'lamp'); dot(hashLamp,1.75,7.65,5.88,.16);
+  solid(L.hash,-7.2,14.1,5.05,3.6,1.25,.16,'plate');
+  text(L.hash,-5.4,14.72,5.21,'HASH',{size:1.45,anchor:'middle',cls:'dim'});
+
+  // Back rail and its end stops (static, behind the buckets).
+  solid(L.backRail,-4,.8,.14,120,2.2,1.1,'base');
+  for (let i=0;i<=CAP;i++) { const x=bucketX(i)-6; seg(L.backRail,x,.8,1.26,x,1.85,1.26, i===0?'rule zero':'rule'); }
+  solid(L.backRail,-5,.6,1.24,1.2,2.6,.7,'struct');
+  solid(L.backRail,114,.6,1.24,1.2,2.6,.7,'struct');
+
+  // Buckets: recessed frame, pad, two slot recesses, entry cards, index plate, chute and lamp.
+  const cardEls = [], valueEls = [], lampEls = [];
+  for (let i=0;i<CAP;i++) {
+    const cx=bucketX(i), g=el('g',{class:'bucket'}); L.buckets.append(g);
+    solid(g,cx-5,6,.14,10,11,.8,'struct');
+    solid(g,cx-4.2,6.8,.94,8.4,9.4,.3,'plate');
+    for (let k=0;k<SLOTS;k++) solid(g,cx-3.8,slotY[k]-1.75,1.24,7.6,3.5,.12,'groove');
+    solid(g,cx-2.2,15,0.94,4.4,1.4,.2,'plate');
+    text(g,cx,15.7,1.14,String(i),{size:2.1,anchor:'middle'});
+    cardEls[i]=[];
+    for (let k=0;k<SLOTS;k++) {
+      const entry=table[i][k];
+      const bin=el('g',{class:'bin','data-s':''}); g.append(bin);
+      const card=solid(bin,cx-3.5,slotY[k]-1.6,1.36,7,3.2,.8,'subject','card');
+      solid(bin,cx-3.5,slotY[k]+1.35,1.36,7,.22,.8,'plate');
+      if (entry) {
+        text(bin,cx-3.05,slotY[k],2.16,entry.key,{size:2.35,anchor:'start'});
+        text(bin,cx+3.05,slotY[k],2.16,String(entry.value),{size:1.9,anchor:'end',cls:'dim'});
+      } else {
+        seg(bin,cx-3.8,slotY[k],1.36,cx+3.8,slotY[k],1.36,'rule');
+      }
+      cardEls[i][k]=bin;
+    }
+    solid(g,cx-3.6,17.2,.14,7.2,2.4,.6,'base');
+    solid(g,cx-3.6,17.2,.74,.3,2.4,.5,'plate');
+    solid(g,cx+3.3,17.2,.74,.3,2.4,.5,'plate');
+    const vb=el('g',{class:'valueBlock'}); g.append(vb);
+    solid(vb,cx-2.5,17.5,.74,2.1,1.8,.9,'subject','value');
+    const vt=text(vb,cx-1.45,18.4,1.64,'',{size:2,anchor:'middle'});
+    valueEls[i]={g:vb,t:vt};
+    const lamp=el('g',{class:'bucketLamp','data-s':''}); g.append(lamp);
+    solid(lamp,cx+3.25,15.2,.94,.95,.95,.65,'lamp');
+    lampEls[i]=lamp;
+  }
+
+  // Near rail (static, in front of the buckets).
+  solid(L.frontRail,-4,19.6,.14,120,2.2,1.1,'base');
+  for (let i=0;i<CAP;i++) seg(L.frontRail,bucketX(i),19.6,1.26,bucketX(i),20.5,1.26,'rule');
+  solid(L.frontRail,-5,19.4,1.24,1.2,2.6,.7,'struct');
+  solid(L.frontRail,114,19.4,1.24,1.2,2.6,.7,'struct');
+  solid(L.base,50,22,.14,8,1.4,.25,'plate');
+
+  // Moving gantry: two halves so the far upright stays behind the buckets.
+  solid(L.backG,-3,1,1.24,6,2,1,'struct');
+  solid(L.backG,-1.4,1.3,2.24,2.8,1.2,10.8,'struct');
+  solid(L.backG,-2.1,1.3,2.24,1.4,1.2,2.2,'plate');
+  dot(L.backG,0,1.9,13.04,.3);
+
+  solid(L.frontG,-3,19.6,1.24,6,2,1,'struct');
+  solid(L.frontG,-1.4,19.75,2.24,2.8,1.2,10.8,'struct');
+  solid(L.frontG,-2.1,19.75,2.24,1.4,1.2,2.2,'plate');
+  dot(L.frontG,0,20.35,13.04,.3);
+
+  solid(L.frontG,-1.8,2,13,3.6,17,1.5,'struct');
+  solid(L.frontG,-1.55,3,14.5,3.1,15,.14,'plate');
+  for (let y=3;y<=18;y+=1.5) seg(L.frontG,-1.55,y,14.66,-.55,y,14.66,'rule');
+
+  const headG = el('g',{class:'head'}); L.frontG.append(headG);
+  solid(headG,-2.6,7,12.6,5.2,3.2,2.4,'subject');
+  solid(headG,-2.6,7,14.6,5.2,.24,.35,'plate');
+  const headKey = text(headG,0,8.6,15.0,'',{size:2,anchor:'middle'});
+  dot(headG,-1.9,7.5,15.02,.2); dot(headG,1.9,7.5,15.02,.2);
+  solid(headG,-.85,8.15,8,1.7,1,5,'struct');
+
+  const probeG = el('g',{class:'probe'}); headG.append(probeG);
+  solid(probeG,-.45,8.15,7.6,.9,.9,5.4,'plate');
+  const comp = el('g',{class:'comp','data-s':''}); probeG.append(comp);
+  solid(comp,-1.1,7.5,6.8,2.2,2.2,.8,'subject');
+  const lens = el('circle',{class:'lens',r:(scale*.62).toFixed(2)});
+  const lp=P(0,9.72,7.2); lens.setAttribute('cx',lp[0].toFixed(2)); lens.setAttribute('cy',lp[1].toFixed(2));
+  comp.append(lens);
+  dot(comp,0,9.73,7.2,.18);
+
+  // ---- State -> drawing ---------------------------------------------------------
+  let ri=0, simT=0, playing=true, target=null, speed=1, onScreen=true;
+  let lastKey='', lastTicket='', lastRead='', lastVal='', lastSlug='';
+  const readout=$('#readout');
+  const phaseLabel = {feed:'press key',hash:'hash → index',travel:'seek bucket',lower:'lower probe',compare:'compare key',step:'next chain slot',result:'',reset:'return to home'};
+
+  function render(st) {
+    L.backG.setAttribute('transform', tr(off(st.x,0,0)));
+    L.frontG.setAttribute('transform', tr(off(st.x,0,0)));
+    headG.setAttribute('transform', tr(off(0,st.headY-slotY[0],0)));
+    probeG.setAttribute('transform', tr(off(0,0,-st.probeD)));
+
+    const c=P(dialX,dialY,dialZ+.08), r=scale*1.8;
+    needle.setAttribute('d', `M ${c[0].toFixed(2)} ${c[1].toFixed(2)} L ${(c[0]+r*Math.cos(st.dial)).toFixed(2)} ${(c[1]+r*Math.sin(st.dial)).toFixed(2)}`);
+
+    ticketG.setAttribute('transform', tr(off(st.ticket*3.1,0,0)));
+    ticketG.setAttribute('opacity', st.ticket>.02?'1':'0');
+    if (lastTicket!==String(runs[ri].idx)) { ticketText.textContent=String(runs[ri].idx); lastTicket=String(runs[ri].idx); }
+    if (lastKey!==st.key) { headKey.textContent=st.key; lastKey=st.key; }
+    slugG.setAttribute('transform', tr(off(0,0,st.slugZ)));
+    slugG.setAttribute('opacity', (st.phase==='feed'||st.phase==='hash'||st.phase==='reset')?'1':'0');
+    if (lastSlug!==st.key) { slugText.textContent=st.key; lastSlug=st.key; }
+
+    for (let i=0;i<CAP;i++) {
+      for (let k=0;k<SLOTS;k++) {
+        const s=st.cardStates[i][k]||'';
+        if (cardEls[i][k].getAttribute('data-s')!==s) cardEls[i][k].setAttribute('data-s',s);
+      }
+      const ls = (st.cardStates[i].some(s=>s==='ok')?'ok':st.cardStates[i].some(s=>s==='bad')?'bad':'');
+      if (lampEls[i].getAttribute('data-s')!==ls) lampEls[i].setAttribute('data-s',ls);
+      const v=valueEls[i];
+      if (i===st.idx && st.resultSlide>0.02) {
+        v.g.setAttribute('opacity','1');
+        v.g.setAttribute('transform', tr(off(0,st.resultSlide,0)));
+        const val=String(runs[ri].hit.value===null?'':runs[ri].hit.value);
+        if (lastVal!==val) { v.t.textContent=val; lastVal=val; }
+      } else { v.g.setAttribute('opacity','0'); }
+    }
+    if (comp.getAttribute('data-s')!==st.compState) comp.setAttribute('data-s',st.compState);
+    if (hashLamp.getAttribute('data-s')!==st.hashState) hashLamp.setAttribute('data-s',st.hashState);
+
+    let msg = `key "${st.key}" · hash % 8 = ${st.idx}`;
+    if (st.phase==='hash') msg = `hash32("${st.key}") mod 8 → ${st.idx}`;
+    if (st.slot!==null) msg += ` · slot ${st.slot+1}/${runs[ri].hit.chain.length}`;
+    const label = st.phase==='result' ? (runs[ri].hit.slot>=0?'MATCH':'MISS') : phaseLabel[st.phase];
+    msg += ` · ${label}`;
+    if (st.phase==='result') msg += runs[ri].hit.slot>=0 ? ` · value ${runs[ri].hit.value}` : ' · end of chain';
+    if (msg!==lastRead) { readout.textContent=msg; lastRead=msg; }
+  }
+
+  // ---- Clock and controls -------------------------------------------------------
+  const restTime = () => {
+    for (const s of runs[ri].segs) if (s.start+s.dur > simT+1) return s.start+s.dur;
+    return runs[ri].total;
+  };
+  const playBtn=$('#play');
+  const setPlayLabel = () => { playBtn.textContent = playing ? 'Pause' : 'Play'; };
+  playBtn.addEventListener('click', () => {
+    if (playing) target=restTime();
+    else { playing=true; target=null; }
+    setPlayLabel();
+  });
+  $('#step').addEventListener('click', () => { playing=true; target=restTime(); setPlayLabel(); });
+  $('#restart').addEventListener('click', () => { ri=0; simT=0; playing=true; target=null; lastKey=lastTicket=lastVal=lastSlug=''; setPlayLabel(); });
+  $('#speed').addEventListener('click', (e) => { speed = speed===1?2:1; e.currentTarget.textContent=`Speed ${speed}×`; });
+
+  const fig=$('#fig');
+  const themeBtn=$('#theme');
+  let themeMode='auto';
+  const applyTheme=()=>{ const t = themeMode==='auto' ? (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light') : themeMode; fig.setAttribute('data-theme',t); themeBtn.textContent=`Theme: ${themeMode}`; };
+  themeBtn.addEventListener('click',()=>{ themeMode = themeMode==='auto'?'light':themeMode==='light'?'dark':'auto'; applyTheme(); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ if(themeMode==='auto') applyTheme(); });
+  applyTheme();
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    ri=1; playing=false;
+    const s=runs[ri].segs.find(s=>s.phase==='compare'&&s.slot===1);
+    simT=s?s.start+120:runs[ri].segs[1].start;
+    $('#hint').textContent='Reduced motion · still frame · Step advances one action';
+  }
+  setPlayLabel();
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries)=>{
+      onScreen=entries[0].isIntersecting;
+      if (!onScreen && playing && target===null) target=restTime();
+      else if (onScreen && playing) target=null;
+    },{threshold:.05}).observe(fig);
+  }
+
+  let last=performance.now();
+  function frame(now) {
+    const dt=Math.min(.05,(now-last)/1000); last=now;
+    if (playing || target!==null) simT += dt*1000*speed;
+    if (target!==null && simT>=target) { simT=target; target=null; playing=false; setPlayLabel(); }
+    if (simT>=runs[ri].total) { ri=(ri+1)%runs.length; simT=0; lastKey=lastTicket=lastVal=lastSlug=''; }
+    render(sampleAt(runs[ri],simT));
+    requestAnimationFrame(frame);
+  }
+  $('#check').textContent=checkText;
+  requestAnimationFrame(frame);
+
+  // Floating-line check, exposed for the console; prints only with #check in the URL.
+  window.lineCheck = () => {
+    const svg=document.querySelector('svg'), T=1;
+    const at=(e,x,y)=>{const m=e.getScreenCTM(),p=new DOMPoint(x,y).matrixTransform(m);return [p.x,p.y];};
+    const edges=[], dots=[], ends=[];
+    for (const g of svg.querySelectorAll('polygon')) {
+      const v=[...g.points].map(q=>at(g,q.x,q.y));
+      v.forEach((a,i)=>edges.push([a,v[(i+1)%v.length]]));
+    }
+    for (const c of svg.querySelectorAll('circle')) dots.push([at(c,+c.getAttribute('cx'),+c.getAttribute('cy')),+c.getAttribute('r')||1]);
+    const lines=[...svg.querySelectorAll('path,polyline')].filter(p=>!/z\s*$/i.test(p.getAttribute('d')||'')&&!p.hasAttribute('data-free')&&p.getTotalLength?.()>0);
+    const endsOf=p=>{const L=p.getTotalLength(),a=p.getPointAtLength(0),b=p.getPointAtLength(L);return [at(p,a.x,a.y),at(p,b.x,b.y)];};
+    lines.forEach(p=>ends.push([p,endsOf(p)]));
+    const dSeg=([x,y],[[ax,ay],[bx,by]])=>{const dx=bx-ax,dy=by-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(x-ax-t*dx,y-ay-t*dy);};
+    const lands=(pt,self)=>edges.some(e=>dSeg(pt,e)<=T)||dots.some(([c,r])=>Math.hypot(pt[0]-c[0],pt[1]-c[1])<=r+T)||ends.some(([p,e])=>p!==self&&e.some(q=>Math.hypot(pt[0]-q[0],pt[1]-q[1])<=T));
+    return ends.filter(([p,e])=>!e.some(pt=>lands(pt,p))).map(([p])=>p.id||p.getAttribute('class')||'path');
+  };
+  if (location.hash==='#check') console.log('floating lines:', window.lineCheck());
+})();
+</script>
+</body>
+</html>
