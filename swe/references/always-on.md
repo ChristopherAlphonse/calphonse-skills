@@ -11,7 +11,7 @@ A skill description loads only when the agent decides the task matches. A hook i
 - **git:** `.githooks/post-merge` and `.githooks/post-checkout` run it after `git pull`, merge and checkout. Git reads `.githooks` only after `git config core.hooksPath .githooks` in a clone. Do that once per clone.
 - **Claude Code:** the repo's `.claude/settings.json` runs it at session start whenever you open Claude Code inside this repo.
 
-It also sets Claude Code's `statusLine` to `scripts/statusline` (model, folder, git branch, context used, 5-hour and 7-day usage with what's left and when it resets, and the last skill used in the last 30 minutes; needs Python 3, and usage figures appear only for Claude.ai subscribers), but only when `~/.claude/settings.json` has no `statusLine` yet. One you set yourself is never replaced. Kiro and OpenCode have no custom status line command, so they get only the hook. See `factory/docs/harnesses.md` for why.
+It also sets Claude Code's `statusLine` to `scripts/statusline` (model, folder, git branch, context used, 5-hour and 7-day usage with what's left and when it resets, and the last skill used in the last 30 minutes; needs Python 3, and usage figures appear only for Claude.ai subscribers), but only when `~/.claude/settings.json` has no `statusLine` yet. One you set yourself is never replaced. Kiro and OpenCode have no custom status line command, so they get only the hook.
 
 Run it by hand with `--dry-run` to preview. Pass `--kiro-agent NAME` if your Kiro agent isn't called `default`. It cannot edit a config with comments (JSONC). Add those by hand from the sections below.
 

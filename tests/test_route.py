@@ -44,7 +44,7 @@ class Route(unittest.TestCase):
             self.assertEqual(picks(text), want, text)
 
     def test_review_conflicts(self):
-        self.assertEqual(picks("review this PR"), ["factory", "review-blind-spots"])
+        self.assertEqual(picks("review this PR"), ["test-review", "review-blind-spots"])
         self.assertEqual(picks("review this PR", ["a.tsx"])[:3], ["code-review-frontend", "test-review", "review-blind-spots"])
         self.assertEqual(picks("review the tests"), ["test-review"])
         self.assertEqual(picks("address reviewer comments"), ["pr-follow-up"])
@@ -57,7 +57,7 @@ class Route(unittest.TestCase):
     def test_an_explicit_stack_wins_over_other_files_in_the_diff(self):
         self.assertEqual(picks("write python", ["app.py", "web/ui.ts"]), ["python"])
         self.assertEqual(picks("review dotnet", ["Api/Program.cs", "Api/Api.csproj", "web/ui.ts"]),
-                         ["dotnet", "factory", "review-blind-spots"])
+                         ["dotnet", "test-review", "review-blind-spots"])
 
     def test_a_ts_file_next_to_dotnet_does_not_pick_frontend_reviewers(self):
         picked = picks("review dotnet", ["Api/Program.cs", "web/ui.ts"])

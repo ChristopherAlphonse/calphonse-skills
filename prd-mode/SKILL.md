@@ -89,7 +89,7 @@ Use AI to draft most of the documentation so product managers can focus on final
 
 ## Before You Hand It Over
 
-Every PRD, spec or task list this skill writes, including a factory `spec.md`, goes through [simplify](../simplify/SKILL.md) before anyone reads it:
+Every PRD, spec or task list this skill writes goes through [simplify](../simplify/SKILL.md) before anyone reads it:
 
 1. Open with **Decisions to approve**: each assumption or choice the reader must say yes to, one plain sentence each, right under the title and before any table. A `STATUS:` line, when the file needs one, stays on line 1 above it. A task list skips this step; its decisions live in the PRD. Say what it does, not its row number ("The job logs in as the shared `swa_readonly` user").
 2. Cut what another doc already says and link to it.

@@ -1,0 +1,10 @@
+{
+  "name": "calphonse-skills",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Commit message linting for this repo's commit-msg hook. Run npm ci once.",
+  "devDependencies": {
+    "@commitlint/cli": "19.8.1",
+    "@commitlint/config-conventional": "19.8.1"
+  }
+}

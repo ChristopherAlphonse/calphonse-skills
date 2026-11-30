@@ -5,6 +5,14 @@
     "qa-review": "runs only on request (disable-model-invocation)",
     "swe": "always-on mode, loaded by hook or instructions, not routed"
   },
+  "stack": [
+    {"skill": "typescript-strict-style", "suffixes": [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"], "names": []},
+    {"skill": "vercel-react-best-practices", "suffixes": [".tsx", ".jsx"], "names": ["next.config.js", "next.config.mjs", "next.config.ts"]},
+    {"skill": "nextjs-proxy-csp-hardening", "suffixes": [], "names": ["proxy.ts", "proxy.js", "middleware.ts", "middleware.js"]},
+    {"skill": "dotnet", "suffixes": [".cs", ".csproj", ".sln", ".cshtml", ".razor"], "names": []},
+    {"skill": "python", "suffixes": [".py", ".pyi"], "names": ["pyproject.toml", "uv.lock"]},
+    {"skill": "aws", "suffixes": [".tf"], "names": ["cdk.json", "serverless.yml", "serverless.yaml", "samconfig.toml"]}
+  ],
   "intent": [
     {"skills": ["pr-follow-up"], "when": "address(ing)? .*(comment|feedback)|reviewer (comment|feedback)|follow[- ]?up on .*\\b(pr|mr)\\b|\\brebase\\b|fix (the )?ci\\b|ci (is )?(failing|red|broken)", "reason": "existing PR/MR follow-up"},
     {"skills": ["reconcile-reviews"], "when": "reconcile|merge (these |the )?reviews|multiple reviews|which review (claims|findings)", "reason": "several reviews to merge"},
@@ -22,7 +30,6 @@
     {"skills": ["isometric-figures"], "when": "isometric|animated (diagram|figure|explainer)|explainer figure|show how .* works (as|with) an? (animation|figure)", "reason": "isometric animated explainer figure"},
     {"skills": ["simplify"], "when": "\\beli5\\b|plain english|say that plainly|in plain (words|language)|i don'?t follow|\\bsimplify\\b|explain as you go|teach me", "reason": "plain-language restatement or teaching"},
     {"skills": ["docker-app-sandboxing"], "when": "\\bsbx\\b|docker sandbox|microvm|sandbox(ed|ing)? (the |an? )?(agent|app)|run .* in (a )?sandbox", "reason": "isolated sandbox"},
-    {"skills": ["factory"], "when": "software factory|\\bfactory\\b|idea to (a )?commit|the board\\b|drive .* end to end", "reason": "end-to-end job on the board"},
     {"skills": ["nextjs-proxy-csp-hardening"], "when": "\\bcsp\\b|content security policy|proxy\\.ts|security headers|script nonce", "reason": "CSP and proxy.ts hardening"},
     {"skills": ["aws"], "when": "\\baws\\b|cloudformation|\\bcdk\\b|\\blambda\\b|\\bs3\\b|\\biam\\b|cognito|bedrock|sagemaker|dynamodb|\\bec2\\b|\\becs\\b|\\beks\\b", "reason": "AWS work"},
     {"skills": ["dotnet"], "when": "\\bc#|\\.net\\b|asp\\.net|dotnet|minimal api", "reason": "C#/.NET"},
@@ -38,6 +45,6 @@
       {"when": "architecture|scalab|bottleneck", "skills": ["architecture-review"], "reason": "named: architecture review"}
     ],
     "frontend": {"skills": ["code-review-frontend", "test-review", "review-blind-spots"], "reason": "review of TS/JS/React changes"},
-    "default": {"skills": ["factory", "review-blind-spots"], "reason": "review job for a branch or diff"}
+    "default": {"skills": ["test-review", "review-blind-spots"], "reason": "review of a branch or diff"}
   }
 }

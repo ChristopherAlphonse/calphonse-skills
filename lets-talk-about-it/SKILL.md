@@ -26,7 +26,7 @@ Stress-test before committing. One useful pass, not exhaustive.
 
 ## Output
 
-Only what task needs. For approval docs (factory `shape.md`, plans): **Decisions to approve** directly under title, one plain sentence each, `STATUS:` on line 1, then check wording with [simplify](../simplify/SKILL.md) and [writing rules](../simplify/references/writing-rules.md).
+Only what task needs. For approval docs (plans, designs): **Decisions to approve** directly under title, one plain sentence each, `STATUS:` on line 1, then check wording with [simplify](../simplify/SKILL.md) and [writing rules](../simplify/references/writing-rules.md).
 
 - Recommendation
 - Assumptions / open questions

@@ -120,7 +120,7 @@ git status -sb   # nothing in brackets after the branch name, no [ahead N]
 
 Push every commit in the same turn; a commit isn't done until pushed. If the rebase in step 3 rewrote commits already pushed, the plain push is rejected and needs `--force-with-lease` (never bare `--force`). Ask the user before running it, and force-push only if the branch is yours alone; check the PR/MR participants first.
 
-**If the branch is a factory worktree branch**, follow [pr-body-style](../pr-body-style/SKILL.md): push only when `git rev-parse <branch>` equals the job's `tip`, so a branch that moved after the job finished isn't published by mistake. Never use `--no-verify`.
+Never use `--no-verify` or change `core.hooksPath` to get past a hook. If a hook rejects the push, stop and show the error.
 
 **If a commit-scanning bot blocks the push** (GitGuardian, TruffleHog, etc.): usually unrelated test fixtures contain strings that look like secrets. The agent can't override these. Tell the user to push manually or temporarily disable the scanner per the org's docs.
 

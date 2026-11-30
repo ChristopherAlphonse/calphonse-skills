@@ -2,15 +2,13 @@
 
 Personal library of agent skills: small, one-job instruction sets. Each skill = dir with `SKILL.md`. [AGENTS.md](AGENTS.md) = canonical index.
 
-Use one alone (`qa-review` on a diff) or let the [factory](#how-the-factory-works) chain many: idea to reviewed local commit.
+Use one alone (`qa-review` on a diff) or chain a few yourself (`lets-talk-about-it`, then `prd-mode`, then `swe`).
 
 ## Contents
 
 - [The idea](#the-idea)
 - [Philosophy](#philosophy)
 - [Quick Start](#quick-start)
-- [How the factory works](#how-the-factory-works)
-- [How factory reviews a branch](#how-factory-reviews-a-branch)
 - [Skills](#skills)
   - [How skills get used](#how-skills-get-used)
   - [Which skill do I use?](#which-skill-do-i-use)
@@ -25,8 +23,8 @@ Use one alone (`qa-review` on a diff) or let the [factory](#how-the-factory-work
 ## The idea
 
 1. **Skill does one thing.** `swe` smallest change. `qa-review` maintainability. `prove-it-works` real result. No skill is a workflow.
-2. **Workflow = chain of skills.** `factory` calls skills as stages (build and review). Adds order, evidence checks, a place for your yes. No new judgment.
-3. **You stay in control.** Agents write files, may plain commit and push. Script checks files before job moves on. Only your board click approves a spec. Destructive git and PR/MR creation denied.
+2. **Workflow = chain of skills.** You pick the order. Skills point at each other instead of copying content.
+3. **You stay in control.** Review skills report and never edit. Build skills make the smallest change and say what they skipped.
 
 ```mermaid
 flowchart LR
@@ -71,87 +69,20 @@ Start with `whats-going-on`. Reads repo, writes findings, never edits code.
 
 Then `qa-review` on a branch with changes. Reviews only changed lines, ends approve or block.
 
-## How the factory works
-
-`factory` takes a feature idea, makes a reviewed commit on a local branch plus PR body. Plain pushes allowed. Never opens PR or MR.
-
-Each box = stage. Fresh agent runs the named skill, writes one file. Script `bin/job` reads it, decides if job moves on. Gold boxes wait for your click.
-
-```mermaid
-flowchart LR
-    shape["shape<br/>lets-talk-about-it"] --> spec["spec<br/>prd-mode"]
-    spec --> approve{{"You approve the spec"}}
-    approve --> build["build<br/>swe + stack skills"]
-    build --> gate1["gate<br/>your checks command"]
-    gate1 -->|"fail"| build
-    gate1-->|"pass"| review["review<br/>code, qa, test<br/>+ architecture"]
-    review -->|"changes"| build
-    review -->|"all pass"| polish["polish<br/>comment-reaper, simplify"]
-    polish --> gate2["gate again"]
-    gate2 --> prove["prove<br/>prove-it-works"]
-    prove -->|"fail"| build
-    prove -->|"pass"| ship["ship<br/>pr-body-style"]
-    ship --> commit{{"A commit on the branch"}}
-    commit --> ready(["ready"])
-    build -.->|"blocked or rounds used up"| human["Needs you"]
-    human -.->|"you click Unblock"| build
-
-    classDef you fill:#fff3bf,stroke:#b8860b,color:#000
-    class approve,human you
-```
-
-Safe unattended:
-
-| Rule                  | Meaning                                                                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Evidence, not "done"  | Agent saying done = nothing. `bin/job` advances only when stage file exists with right status line and gate passes on real output.  |
-| Fresh agent per stage | No memory carried over, so reviewer never inherits builder's blind spots.                                                            |
-| Bounded retries       | `max_rounds` build rounds (default 3), then **Needs you**. No loop.                                                                  |
-| No force push, no PR  | Plain commit and push OK. Shell rules block force push, hook bypass, `gh`, `glab`, `curl`. Protected remote branches = real backstop. |
-
-Stack skills picked from file names, not by agent: TS/React add `typescript-strict-style` and `vercel-react-best-practices`, C# adds `dotnet`, Python adds `python`.
-
-State machine, trust model, setup (Claude Code, Kiro, OpenCode): [factory/README.md](factory/README.md). Agent contract: [factory/SKILL.md](factory/SKILL.md).
-
-## How factory reviews a branch
-
-Review job reviews an existing branch or diff (`JOB create <id> "<title>" --review BASE HEAD`). Read-only: no edits, commits, or comments.
-
-```mermaid
-flowchart LR
-    scope["scope<br/>find lint, type, test tooling"] --> review
-    subgraph review["review, in parallel"]
-        direction TB
-        r1["code"]
-        r2["qa"]
-        r3["test"]
-        r4["architecture<br/>only when the diff calls for it"]
-    end
-    review --> reconcile["reconcile<br/>one ranked list"]
-    reconcile --> verify["verify<br/>rerun every claim"]
-    verify --> report["report<br/>report.md + comments.md"]
-    report --> ready(["ready"])
-```
-
-Verify is the point. Reviewers can be wrong. Verifier did not write reviews: opens every cited line, reruns every command in scratch copy, marks each finding confirmed, dropped, or unverifiable. Only confirmed reach the report, with paste-ready MR comments.
-
-Details: [factory/README.md](factory/README.md). Review jobs show on the board's Review tab.
-
 ## Skills
 
 ### How skills get used
 
 Skill = Markdown file agent reads when task matches. Name it in prompt, type `/qa-review`, or describe the task and let agent match `description`.
 
-- `simplify` = shared writing check. `swe`, `pr-body-style`, `documentation-writer`, `performance-review-humanizer`, `factory` point at it.
+- `simplify` = shared writing check. `swe`, `pr-body-style`, `documentation-writer`, `performance-review-humanizer` point at it.
 - `code-review-frontend` falls back to `whats-going-on` when no codebase map.
-- `factory` calls most others as stages.
 
 ### Routing in code
 
 `scripts/route "<task>"` picks skills without a model. Reads prompt, changed files (git or `--files`), git state; prints `name`, `path`, `reason` per skill. Plain Python, no deps, same in any shell or agent CLI.
 
-- Rules: `scripts/route-rules.json`. File-type table = `STACK_RULES` in `factory/bin/job`, which `route` reads (one copy).
+- Rules and file-type table (`stack`): `scripts/route-rules.json`.
 - Claude Code (`.claude/settings.json`) and Kiro run it every prompt via `scripts/route-hook`. Kiro: add `{"command": "REPO/scripts/route-hook"}` under `userPromptSubmit`. Not tested on real Kiro CLI yet.
 - CLIs without prompt hook (OpenCode, Codex, Gemini): follow [AGENTS.md](AGENTS.md), run `scripts/route` first.
 - `scripts/route --check` fails if a rule names missing skill or `AGENTS.md` skill has no rule. `.githooks/post-merge` runs it. Tests: `python -m unittest discover -s tests`.
@@ -166,11 +97,9 @@ Skill = Markdown file agent reads when task matches. Name it in prompt, type `/q
 | Write a PRD, or turn one into tasks                        | [prd-mode](prd-mode/SKILL.md)                                                                                                                                                                                                                       | "Help me write a PRD for X"                         |
 | Learn whether something is feasible                        | [spike](spike/SKILL.md)                                                                                                                                                                                                                             | "Spike this: can we do X?"                          |
 | Make a change with the least code                          | [swe](swe/SKILL.md)                                                                                                                                                                                                                                 | "Fix this, smallest change that works"              |
-| Build a whole feature with checkpoints                     | [factory](factory/SKILL.md)                                                                                                                                                                                                                         | "/factory add X"                                    |
 | Review my own change for maintainability                   | [qa-review](qa-review/SKILL.md)                                                                                                                                                                                                                     | "QA review my changes"                              |
 | Check that my tests would catch a bug                      | [test-review](test-review/SKILL.md)                                                                                                                                                                                                                 | "Are these tests good enough?"                      |
 | Review a React or TypeScript PR                            | [code-review-frontend](code-review-frontend/SKILL.md)                                                                                                                                                                                               | "Review this PR"                                    |
-| Review a branch end to end, get paste-ready comments       | [factory](factory/SKILL.md)                                                                                                                                                                                                                         | "/factory review main my-branch"                    |
 | Merge several reviews into one fix list                    | [reconcile-reviews](reconcile-reviews/SKILL.md)                                                                                                                                                                                                     | "Reconcile these reviews"                           |
 | Confirm work is really done                                | [prove-it-works](prove-it-works/SKILL.md)                                                                                                                                                                                                           | "Prove it works"                                    |
 | Strip noisy comments from a diff                           | [comment-reaper](comment-reaper/SKILL.md)                                                                                                                                                                                                             | "Run comment-reaper on this branch"                  |
@@ -220,7 +149,6 @@ Review skills report. They do not edit code.
 | [test-review](test-review/SKILL.md)                   | Would tests notice if diff were wrong? Five checks in order (scope, regression, behavior, concurrency, mutation) in throwaway worktree. To `.planning/reviews/test-review/`. | Want proof tests are good, not a count.            |
 | [code-review-frontend](code-review-frontend/SKILL.md) | Finds repo lint/type/test tooling, runs parallel specialists: base checklist, TS and React, frontend patterns, Vercel perf. Findings `VERIFIED` or `[ASSUMPTION]`. | Reviewing a frontend PR.                           |
 | [reconcile-reviews](reconcile-reviews/SKILL.md)       | Compares reviews of one PR, checks claims against code, ranks by evidence, pins fix to `path:line`. Posts inline MR comments on request.              | Reviewers disagree, need one list.                 |
-| [factory](factory/SKILL.md)                           | Runs review skills as pipeline, verifies every finding. See [How factory reviews a branch](#how-factory-reviews-a-branch).                            | Whole branch reviewed and reported.                |
 
 ### Verify and ship
 
@@ -229,7 +157,6 @@ Review skills report. They do not edit code.
 | [prove-it-works](prove-it-works/SKILL.md) | Checks real result (run feature, read real value, look at real changes), not "it compiles" or agent report. Ends with UAT doc a non-developer can follow. | Task done, about to say so.                         |
 | [comment-reaper](comment-reaper/SKILL.md)   | Hunts narration, banners, commented-out code, long justifications in a diff. Workaround code needing real fix = `MUST KILL`. Reports; edits comments only on request. | Want branch free of comment clutter.                |
 | [pr-body-style](pr-body-style/SKILL.md)   | Short, business-focused PR body matching real diff and check status. Keeps repo template headings.                                                | Writing, rewriting, auditing a PR description.      |
-| [factory](factory/SKILL.md)               | Chains skills above, idea to reviewed local commit. See [How the factory works](#how-the-factory-works).                                          | Whole feature end to end, you approve at two points. |
 
 ### Write and communicate
 
@@ -257,13 +184,10 @@ No lockfile. Git tracks versions. The Skills CLI owns its own lockfile in `~/.ag
 | Path | What lives there |
 | --- | --- |
 | `<skill-name>/` | The installable unit: `SKILL.md`, plus optional `references/`, `scripts/` and tests. One job per folder. |
-| `factory/` | The board engine and its skill: `bin/`, `nodes/`, `dashboard/`, `docs/`, policies, own tests and npm deps. It chains the other skills; it is not a separate product repo. |
 | `aws/` | One router skill over a vendored AWS reference library. |
 | `scripts/`, `tests/` | Repo-wide tooling and its tests: routing, hooks, commit checks, CI checks. |
-| `.github/`, `.githooks/`, `.claude/`, `.vscode/`, `commitlint.config.js` | CI and local setup for this repo only. |
+| `.github/`, `.githooks/`, `.claude/`, `.vscode/`, `commitlint.config.js`, `package.json` | CI and local setup for this repo only. |
 | `_bmad/` | Local, gitignored BMad scaffolding. Not part of the skill library. |
-
-Factory tests stay under `factory/` because they check this repo's layout and sibling skills. Everything else that tests repo-wide tooling lives in `tests/`.
 
 ## Artifact Convention
 
@@ -301,7 +225,7 @@ done
 
 `~/.config/opencode/skills` = path OpenCode reads (`skills.paths` in `opencode.json`). `SKILL.md` edits apply immediately. No reinstall, no copy.
 
-To make `swe` active from first message in Claude Code, Kiro, OpenCode: run `git config core.hooksPath .githooks` once. Then `scripts/install-swe-hook` runs on every pull and every Claude Code session here. Same path enables `.githooks/commit-msg`, which rejects `Co-Authored-By` and runs commitlint. Run `npm ci` once in `factory/` so the hook can find commitlint. See [swe/references/always-on.md](swe/references/always-on.md).
+To make `swe` active from first message in Claude Code, Kiro, OpenCode: run `git config core.hooksPath .githooks` once. Then `scripts/install-swe-hook` runs on every pull and every Claude Code session here. Same path enables `.githooks/commit-msg`, which rejects `Co-Authored-By` and runs commitlint. Run `npm ci` once at the repo root so the hook can find commitlint. See [swe/references/always-on.md](swe/references/always-on.md).
 
 Leave `~/.agents/skills` alone: Skills CLI and its lockfile own it.
 
