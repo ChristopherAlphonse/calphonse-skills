@@ -70,14 +70,14 @@ This case covers the `calphonse-skills` repository: the skill library, the `fact
 
 | Check | Tool | When |
 |-------|------|------|
-| Static analysis | CodeQL Advanced (actions, go, javascript-typescript) | Push to `main`, PR to `main`, weekly |
+| Static analysis | CodeQL Advanced (actions, javascript-typescript, python) | Weekly, Friday 06:39 UTC (no push or PR trigger) |
 | Dependency scan | npmscan, warn-only with PR comment | PR labeled `factory` touching `factory/package*.json` |
 | Supply-chain check | Pinned npm 11.21.2, `npm ci --ignore-scripts`, `npm audit signatures`, `npm audit --audit-level=high`, local validators | PR labeled `factory` |
 | Lint, format, typecheck, tests | `npm run verify`, `factory/scripts/*` | Local, manual; no workflow runs these |
 | Commit policy | `.githooks/commit-msg`, commitlint, `check-commit-message` | Local commit hook |
 | Route drift | `scripts/route --check` | Post-merge hook, warns only |
 
-CI workflows are not uniform: `codeql.yml` lacks `timeout-minutes` and `persist-credentials: false` even though `scripts/ci/validate-workflow-security.js` requires both. That validator runs in Supply-Chain Watch on `factory`-labeled PRs.
+All tracked workflows pass `scripts/ci/validate-workflow-security.js` (pinned SHAs with version comments, `persist-credentials: false`, job timeouts). That validator runs in Supply-Chain Watch on `factory`-labeled PRs. A local, untracked `.github/workflows/factory.yml` (listed in `.git/info/exclude`) runs the factory lint and tests but is not part of the repository and is not pinned.
 
 ## Known Gaps
 
