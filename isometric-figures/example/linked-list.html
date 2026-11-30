@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fig. 02 — Linked list · one chain, three rules</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); font: 14px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+  .fig {
+    --bg:#ece9e2; --card:#fbfaf6; --ink:#26241f; --muted:#6b665d; --line:#c9c3b7; --onface:#2a2824;
+    --base-x:#4d4c49; --base-y:#5c5b57; --base-top:#77756f;
+    --struct-x:#85837d; --struct-y:#96948d; --struct-top:#b9b6ae;
+    --subject-x:#bdbab1; --subject-y:#d0cdc4; --subject-top:#eae7de;
+    --plate-x:#a9a69d; --plate-y:#bcb9b0; --plate-top:#dedbd2;
+    --groove-x:#6a6863; --groove-y:#74726d; --groove-top:#8d8b85;
+    --lamp-x:#7a7872; --lamp-y:#8b8983; --lamp-top:#a8a69f;
+    --accent:#2f6fb0; --ok:#2f8f5b;
+    --edge:rgba(30,28,25,.42); --shadow:rgba(40,36,30,.20);
+    background: var(--bg); color: var(--ink); min-height: 100vh; padding: 22px 18px 40px;
+  }
+  .fig[data-theme="dark"] {
+    --bg:#14161a; --card:#1c1f24; --ink:#e8e6e0; --muted:#9a9a95; --line:#343941; --onface:#15181c;
+    --base-x:#2b2e33; --base-y:#34383e; --base-top:#474c53;
+    --struct-x:#43484f; --struct-y:#4e545c; --struct-top:#666d76;
+    --subject-x:#6d747d; --subject-y:#7b828b; --subject-top:#9ba2ab;
+    --plate-x:#5d646c; --plate-y:#6b727b; --plate-top:#878e97;
+    --groove-x:#22262b; --groove-y:#292d33; --groove-top:#383d44;
+    --lamp-x:#3a3f46; --lamp-y:#444a52; --lamp-top:#5c636c;
+    --accent:#6fb4ff; --ok:#52c98a;
+    --edge:rgba(230,235,240,.30); --shadow:rgba(0,0,0,.45);
+  }
+  .wrap { max-width: min(100%, 1400px); margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 10px 30px var(--shadow); }
+  .row { display:flex; gap:12px; justify-content:space-between; align-items:baseline; }
+  .figNo, .title, .hint, .readout { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  .figNo { color: var(--muted); font-weight: 700; }
+  .title { color: var(--ink); font-weight: 700; text-align: right; }
+  .stage { margin: 10px 0 6px; }
+  svg { display:block; width:100%; height:auto; }
+  .hint { color: var(--muted); }
+  .readout { color: var(--ink); text-align:right; font-variant-numeric: tabular-nums; text-transform:none; letter-spacing:.02em; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  button { font:inherit; font-size:12px; padding:5px 11px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .steps { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .steps span { padding:4px 8px; border:1px solid var(--line); border-radius:5px; color:var(--ink); font-size:12px; }
+  .legend { display:flex; flex-wrap:wrap; gap:16px; margin:16px 0 8px; color:var(--muted); font-size:12px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .chip { width:11px; height:11px; border-radius:2px; border:1px solid var(--edge); }
+  .chip.value { background:var(--subject-top); } .chip.link { background:var(--accent); } .chip.gate { background:var(--ok); }
+  .caption { color:var(--muted); margin:8px 0 0; font-size:13px; }
+  .check { color:var(--muted); font-size:11px; margin:10px 0 0; font-variant-numeric:tabular-nums; }
+
+  .solid polygon { stroke:var(--edge); stroke-width:.55px; stroke-linejoin:round; }
+  .t-base .xf{fill:var(--base-x)} .t-base .yf{fill:var(--base-y)} .t-base .tp{fill:var(--base-top)}
+  .t-struct .xf{fill:var(--struct-x)} .t-struct .yf{fill:var(--struct-y)} .t-struct .tp{fill:var(--struct-top)}
+  .t-subject .xf{fill:var(--subject-x)} .t-subject .yf{fill:var(--subject-y)} .t-subject .tp{fill:var(--subject-top)}
+  .t-plate .xf{fill:var(--plate-x)} .t-plate .yf{fill:var(--plate-y)} .t-plate .tp{fill:var(--plate-top)}
+  .t-groove .xf{fill:var(--groove-x)} .t-groove .yf{fill:var(--groove-y)} .t-groove .tp{fill:var(--groove-top)}
+  .t-lamp .xf{fill:var(--lamp-x)} .t-lamp .yf{fill:var(--lamp-y)} .t-lamp .tp{fill:var(--lamp-top)}
+  .faceText { fill:var(--onface); font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight:600; }
+  .faceText.dim { opacity:.62; }
+  .rule { fill:none; stroke:var(--edge); stroke-width:.55px; }
+  .rule.zero { stroke:var(--ink); }
+  .dot { fill:var(--onface); opacity:.72; }
+
+  .link[data-s="active"] .tp { fill:color-mix(in srgb, var(--struct-top) 35%, var(--accent)); }
+  .ptr[data-s="active"] .tp { fill:color-mix(in srgb, var(--plate-top) 35%, var(--accent)); }
+  .lamp[data-s="seen"] .tp { fill:color-mix(in srgb, var(--lamp-top) 52%, var(--accent)); }
+  .gateLamp[data-s="live"] .tp { fill:var(--ok); }
+  .nullStop[data-s="end"] .tp { fill:var(--ok); }
+  .tile[data-s="read"] .tp, .tile[data-s="carry"] .tp { fill:color-mix(in srgb, var(--subject-top) 40%, var(--accent)); }
+  .tile[data-s="read"] .xf, .tile[data-s="read"] .yf, .tile[data-s="carry"] .xf, .tile[data-s="carry"] .yf { fill:color-mix(in srgb, var(--subject-x) 45%, var(--accent)); }
+</style>
+</head>
+<body>
+<main class="fig" id="fig" data-theme="light">
+ <div class="wrap">
+  <div class="card">
+   <div class="row top"><span class="figNo">FIG. 02</span><span class="title">Linked list &middot; value + next pointer</span></div>
+   <div class="stage"><svg id="svg" viewBox="0 0 760 470" role="img" aria-label="An isometric chain of node carriages. Each node shows a value and a next pointer. A reader starts at HEAD, reads the value, reads the pointer, and follows it to the next node until the link reaches NULL. The same chain then demonstrates stack and queue gate rules."></svg></div>
+   <div class="row bottom"><span class="hint" id="hint">Idle loop runs on load &middot; Space steps &middot; click a control</span><span class="readout" id="readout">&nbsp;</span></div>
+  </div>
+  <div class="steps">
+   <span>1 &middot; read the value stored in the node</span>
+   <span>2 &middot; read its next pointer</span>
+   <span>3 &middot; jump to that node &mdash; repeat until NULL</span>
+  </div>
+  <div class="controls">
+   <button id="play" type="button">Pause</button>
+   <button id="step" type="button">Step</button>
+   <button id="restart" type="button">Restart</button>
+   <button id="speed" type="button">Speed 1&times;</button>
+   <button id="theme" type="button">Theme: auto</button>
+  </div>
+  <div class="legend">
+   <span><i class="chip value"></i> value stored in a node</span>
+   <span><i class="chip link"></i> next pointer being followed</span>
+   <span><i class="chip gate"></i> gate allowed to move a node</span>
+  </div>
+  <p class="caption">A linked list is a chain of nodes. Each node has two jobs: hold a value and hold a link to the next node. The reader starts at HEAD, reads the value, reads the link, and moves only to the node that link names &mdash; it never jumps by position. A link to NULL ends the chain. Stack and queue are specialized linked lists: a stack uses only the HEAD end (last in, first out); a queue adds at REAR and removes at HEAD (first in, first out). Same nodes, same links, different rules about which end may change.</p>
+  <p class="check" id="check"></p>
+ </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (n, a = {}) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const $ = (s) => document.querySelector(s);
+
+  // ---- Pure model: the chain and the gate rules --------------------------------
+  const CAP = 6, SP = 12, X0 = 8, FRONT = -3, REAR = 80, INITIAL = [3, 8, 1, 9];
+  const slotX = (i) => X0 + SP * i;
+
+  // One pure function. Every number printed by the figure comes out of this.
+  function calc(input) {
+    const capacity = input.capacity === undefined ? CAP : input.capacity;
+    const before = (input.values || []).slice();
+    const out = {
+      op: input.op, before, values: before.slice(), gate: 'none', source: '',
+      target: null, removed: null, visited: [], distance: 0, ok: true, reason: '',
+      value: input.value === undefined ? null : input.value
+    };
+    switch (input.op) {
+      case 'walk':
+        out.visited = before.map((value, index) => ({ index, value }));
+        out.target = before.length ? before.length - 1 : null;
+        out.distance = before.length ? slotX(before.length - 1) - slotX(0) : 0;
+        break;
+      case 'push':
+      case 'enqueue': {
+        if (before.length >= capacity) { out.ok = false; out.reason = 'chain full'; break; }
+        const atFront = input.op === 'push';
+        out.values = atFront ? [out.value, ...before] : [...before, out.value];
+        out.gate = atFront ? 'front' : 'rear';
+        out.source = out.gate;
+        out.target = atFront ? 0 : before.length;
+        const sourceX = atFront ? FRONT : REAR;
+        out.distance = Math.abs(slotX(out.target) - sourceX);
+        break;
+      }
+      case 'pop':
+      case 'dequeue': {
+        if (!before.length) { out.ok = false; out.reason = 'chain empty'; break; }
+        out.removed = before[0];
+        out.values = before.slice(1);
+        out.gate = 'front';
+        out.source = 'front';
+        out.target = 0;
+        out.distance = Math.abs(slotX(0) - FRONT);
+        break;
+      }
+      case 'reload':
+        out.values = (input.value || INITIAL).slice();
+        break;
+      default:
+        out.ok = false; out.reason = 'unknown rule';
+    }
+    out.length = out.values.length;
+    return out;
+  }
+
+  function assert(ok, msg) { if (!ok) throw new Error(msg); }
+  let checkText = '';
+  try {
+    assert(calc({op:'push', values:[3,8], value:5}).values.join(',') === '5,3,8', 'push');
+    assert(calc({op:'push', values:[3,8], value:5}).gate === 'front', 'stack gate');
+    assert(calc({op:'pop', values:[5,3,8]}).removed === 5 && calc({op:'pop', values:[5,3,8]}).values.join(',') === '3,8', 'pop');
+    assert(calc({op:'enqueue', values:[3,8], value:4}).values.join(',') === '3,8,4', 'enqueue');
+    assert(calc({op:'enqueue', values:[3,8], value:4}).gate === 'rear', 'queue rear gate');
+    assert(calc({op:'dequeue', values:[3,8,4]}).removed === 3 && calc({op:'dequeue', values:[3,8,4]}).values.join(',') === '8,4', 'dequeue');
+    assert(calc({op:'walk', values:[3,8,4]}).visited.length === 3 && calc({op:'walk', values:[3,8,4]}).distance === 24, 'walk');
+    assert(calc({op:'push', values:INITIAL.concat([0,0]), value:1}).ok === false, 'capacity');
+    checkText = 'model self-check ✓ 8 assertions pass · capacity ' + CAP + ' · gates front/rear';
+  } catch (err) { checkText = 'self-check FAILED: ' + err.message; }
+
+  // ---- Motion profiles: acceleration cap and braking live in the model ----------
+  const makeProfile = (D, v, a) => {
+    D = Math.abs(D);
+    const dAcc = v * v / (2 * a);
+    if (D <= 2 * dAcc) { const ta = Math.sqrt(D / a); return {D, v, a, ta, cruise:0, T:2 * ta, tri:true}; }
+    const ta = v / a, cruise = (D - 2 * dAcc) / v;
+    return {D, v, a, ta, cruise, T:2 * ta + cruise, tri:false};
+  };
+  const sampleP = (p, t) => {
+    t = clamp(t, 0, p.T);
+    const {v, a, ta, cruise, tri} = p;
+    if (t <= ta) return .5 * a * t * t;
+    if (tri) { const td = t - ta; return .5 * a * ta * ta + v * td - .5 * a * td * td; }
+    if (t <= ta + cruise) return .5 * a * ta * ta + v * (t - ta);
+    const td = t - ta - cruise;
+    return .5 * a * ta * ta + v * cruise + v * td - .5 * a * td * td;
+  };
+
+  const SCRIPT = [
+    {op:'walk'},
+    {op:'push', value:5},
+    {op:'pop'},
+    {op:'enqueue', value:4},
+    {op:'dequeue'},
+    {op:'reload', value:INITIAL.slice()}
+  ];
+
+  function buildRun(action, res, startHead) {
+    const segs = []; let t = 0, hx = startHead;
+    const add = (phase, dur, extra = {}) => { segs.push({phase, start:t, dur, ...extra}); t += dur; };
+    const travel = (to, v = 100, a = 240) => {
+      const D = Math.abs(to - hx);
+      if (D < .001) return;
+      const p = makeProfile(D, v, a);
+      add('travel', Math.round(p.T * 1000), {from:hx, to, D, p});
+      hx = to;
+    };
+    if (action.op === 'walk') {
+      for (const node of res.visited) {
+        travel(slotX(node.index), 55, 140);
+        segs[segs.length - 1].follow = node.index;
+        add('readValue', 850, {index:node.index});
+        add('readPtr', 850, {index:node.index});
+      }
+      travel(FRONT, 55, 140);
+      segs[segs.length - 1].follow = -1;
+    } else if (action.op === 'push' || action.op === 'enqueue') {
+      travel(res.source === 'front' ? FRONT : REAR);
+      add('load', 380);
+      travel(slotX(res.target));
+      if (action.op === 'push') segs[segs.length - 1].shift = 1; // the travel into slot 0
+      add('lower', 330);
+      add('release', 200);
+      travel(FRONT);
+    } else if (action.op === 'pop' || action.op === 'dequeue') {
+      travel(slotX(0));
+      add('grab', 330);
+      add('lift', 300);
+      travel(FRONT);
+      segs[segs.length - 1].shift = -1;
+      add('drop', 380);
+      add('settle', 150);
+    } else {
+      travel(FRONT);
+      add('swap', 700);
+    }
+    return {op:action.op, res, startHead, before:res.before.slice(), after:res.values.slice(), segs, total:t};
+  }
+
+  let vals = INITIAL.slice(), head = FRONT;
+  const runs = SCRIPT.map((action) => {
+    const res = calc({...action, values:vals});
+    const run = buildRun(action, res, head);
+    vals = res.values.slice();
+    head = FRONT;
+    return run;
+  });
+
+  function tileSet(values) { return values.map((value, i) => ({value, slot:i, z:0, opacity:1})); }
+
+  function sampleAt(run, ms) {
+    const t = clamp(ms, 0, run.total);
+    const st = {
+      op:run.op, phase:'', u:0, headX:run.startHead, probeD:0,
+      tiles:tileSet(run.before), carry:null, carryZ:0, activeLink:-1,
+      gate:'', seen:0, readField:'', nullHit:false, result:run.res
+    };
+    let hx = run.startHead;
+    for (const seg of run.segs) {
+      if (t < seg.start) break;
+      const lt = clamp((t - seg.start) / 1000, 0, seg.dur / 1000);
+      const u = clamp((t - seg.start) / seg.dur, 0, 1);
+      st.phase = seg.phase; st.u = u;
+      if (!seg.phase.match(/^(swap|settle)$/)) st.gate = run.res.gate === 'front' || run.res.gate === 'rear' ? run.res.gate : '';
+      switch (seg.phase) {
+        case 'travel': {
+          const q = sampleP(seg.p, lt);
+          hx = seg.from + (seg.to - seg.from) * (seg.D ? q / seg.D : 1);
+          if (seg.shift) st.tiles = st.tiles.map((tl) => ({...tl, slot:tl.slot + seg.shift * q / SP}));
+          if (seg.follow !== undefined) st.activeLink = seg.follow;
+          st.readField = '';
+          break;
+        }
+        case 'readValue':
+          st.probeD = 1.6;
+          st.readField = 'value';
+          st.seen = seg.index + 1;
+          st.activeLink = -1;
+          st.nullHit = false;
+          break;
+        case 'readPtr':
+          st.probeD = 1.6;
+          st.readField = 'ptr';
+          st.seen = seg.index + 1;
+          st.activeLink = seg.index < run.before.length - 1 ? seg.index : -1;
+          st.nullHit = seg.index === run.before.length - 1;
+          break;
+        case 'load':
+          st.carry = run.res.value;
+          st.carryZ = 1.3 * u;
+          break;
+        case 'grab':
+          st.probeD = 1.6;
+          st.carry = run.res.removed;
+          st.tiles = tileSet(run.before.slice(1)).map((tl, i) => ({...tl, slot:i + 1}));
+          break;
+        case 'lift':
+          st.probeD = 1.6 * (1 - u);
+          st.carryZ = 1.3 * u;
+          break;
+        case 'lower':
+          st.probeD = 1.6 * u;
+          st.carryZ = 1.3 * (1 - u);
+          break;
+        case 'release':
+          st.probeD = 1.6 * (1 - u);
+          if (u > .55) { st.tiles = tileSet(run.after); st.carry = null; st.carryZ = 0; }
+          else { st.carry = run.res.value; st.carryZ = 0; }
+          break;
+        case 'drop':
+          st.carryZ = 1.3 * (1 - u);
+          st.probeD = u < .4 ? 1.6 : 0;
+          if (u > .55) { st.carry = null; st.tiles = tileSet(run.after); }
+          break;
+        case 'swap':
+          if (u < .5) st.tiles = tileSet(run.before).map((tl) => ({...tl, opacity:1 - 2 * u}));
+          else st.tiles = tileSet(run.after).map((tl) => ({...tl, opacity:2 * u - 1, z:1.5 * (1 - (2 * u - 1))}));
+          break;
+      }
+      st.headX = hx;
+    }
+    if (st.carry !== null) st.tiles = st.tiles.concat([{value:st.carry, slot:(hx - X0) / SP, z:st.carryZ, opacity:1, carry:true}]);
+    return st;
+  }
+
+  // ---- Isometric camera ---------------------------------------------------------
+  const W = 760, H = 470, PAD = 24, AZ = 34 * Math.PI / 180, EL = 29 * Math.PI / 180;
+  function camera(s, ox, oy) {
+    const ca = Math.cos(AZ), sa = Math.sin(AZ), ce = Math.cos(EL), se = Math.sin(EL);
+    return {
+      to:(x, y, z) => [ox + s * (x * ca - y * sa), oy + s * ((x * sa + y * ca) * se - z * ce)],
+      depth:(x, y) => x * sa + y * ca
+    };
+  }
+  const c1 = camera(1, 0, 0), ext = [];
+  for (const x of [-11, 92]) for (const y of [-6, 30]) for (const z of [-3.5, 17]) ext.push(c1.to(x, y, z));
+  const xs = ext.map((p) => p[0]), ys = ext.map((p) => p[1]);
+  const scale = Math.min((W - 2 * PAD) / (Math.max(...xs) - Math.min(...xs)), (H - 2 * PAD) / (Math.max(...ys) - Math.min(...ys)));
+  const cam = camera(scale, W / 2 - scale * (Math.max(...xs) + Math.min(...xs)) / 2, H / 2 - scale * (Math.max(...ys) + Math.min(...ys)) / 2);
+  const P = (x, y, z) => cam.to(x, y, z);
+  const poly = (pts) => pts.map((p) => p.join(',')).join(' ');
+  const off = (dx, dy, dz) => { const q = P(dx, dy, dz), o = P(0, 0, 0); return [q[0] - o[0], q[1] - o[1]]; };
+  const tr = (v) => `translate(${v[0].toFixed(2)} ${v[1].toFixed(2)})`;
+
+  function boxPoints(x, y, z, w, d, h) {
+    return {
+      top: poly([P(x,y,z+h), P(x+w,y,z+h), P(x+w,y+d,z+h), P(x,y+d,z+h)]),
+      xf:  poly([P(x+w,y,z), P(x+w,y+d,z), P(x+w,y+d,z+h), P(x+w,y,z+h)]),
+      yf:  poly([P(x,y+d,z), P(x+w,y+d,z), P(x+w,y+d,z+h), P(x,y+d,z+h)])
+    };
+  }
+  function solid(g, x, y, z, w, d, h, tone, cls = '') {
+    const G = el('g', {class:`solid t-${tone} ${cls}`}), B = boxPoints(x, y, z, w, d, h);
+    G.append(el('polygon', {class:'xf', points:B.xf}), el('polygon', {class:'yf', points:B.yf}), el('polygon', {class:'tp', points:B.top}));
+    g.append(G); return G;
+  }
+  function faceMatrix(x, y, z) {
+    const o = P(x, y, z), ux = P(x + 1, y, z), uy = P(x, y + 1, z);
+    return `matrix(${(ux[0]-o[0]).toFixed(4)} ${(ux[1]-o[1]).toFixed(4)} ${(uy[0]-o[0]).toFixed(4)} ${(uy[1]-o[1]).toFixed(4)} ${o[0].toFixed(2)} ${o[1].toFixed(2)})`;
+  }
+  function text(g, x, y, z, str, o = {}) {
+    const t = el('text', {class:`faceText ${o.cls || ''}`, transform:faceMatrix(x, y, z), 'font-size':o.size || 2.2,
+      'text-anchor':o.anchor || 'start', 'dominant-baseline':'middle'});
+    t.textContent = str; g.append(t); return t;
+  }
+  function seg(g, x1, y1, z1, x2, y2, z2, cls = 'rule') {
+    const a = P(x1, y1, z1), b = P(x2, y2, z2);
+    return g.append(el('path', {class:cls, d:`M ${a[0].toFixed(2)} ${a[1].toFixed(2)} L ${b[0].toFixed(2)} ${b[1].toFixed(2)}`}));
+  }
+  function dot(g, x, y, z, r = .35) {
+    const p = P(x, y, z);
+    return g.append(el('circle', {class:'dot', cx:p[0].toFixed(2), cy:p[1].toFixed(2), r:(r * scale).toFixed(2)}));
+  }
+
+  // ---- Draw the machine, back to front ------------------------------------------
+  const svg = $('#svg');
+  const defs = el('defs'); svg.append(defs);
+  const filter = el('filter', {id:'soft', x:'-30%', y:'-30%', width:'160%', height:'160%'});
+  filter.append(el('feGaussianBlur', {stdDeviation:'3.5'})); defs.append(filter);
+
+  const L = {};
+  for (const k of ['shadow','base','backRail','gates','carriages','frontRail','tiles','gantryBack','gantryFront']) {
+    L[k] = el('g', {class:'layer ' + k}); svg.append(L[k]);
+  }
+
+  L.shadow.append(el('polygon', {points:poly([P(-11,-6,-3.3), P(92,-6,-3.3), P(92,30,-3.3), P(-11,30,-3.3)]), fill:'var(--shadow)', filter:'url(#soft)'}));
+
+  // Base: feet, plate, inset groove, corner screws, ruler strip and ticks.
+  for (const x of [-8, 88]) for (const y of [0, 24]) {
+    solid(L.base, x - 2, y - 2, -3.2, 4, 4, 1, 'base');
+    solid(L.base, x - 1.2, y - 1.2, -2.2, 2.4, 2.4, 1, 'base');
+  }
+  solid(L.base, -11, -5, -2, 103, 34, 2, 'base');
+  solid(L.base, -7, -1, 0, 95, 28, .16, 'groove');
+  for (const x of [-9, 89]) for (const y of [-3, 27]) { dot(L.base, x, y, .08, .42); dot(L.base, x, y, .08, .18); }
+  solid(L.base, -8, 2, .16, 94, 1.6, .18, 'plate');
+  for (let x = -6; x <= 84; x += 3) seg(L.base, x, 2, .36, x, x % 12 === 0 ? 3.35 : 2.8, .36, x % 12 === 0 ? 'rule zero' : 'rule');
+
+  // Back rail with stops and lane ticks.
+  solid(L.backRail, -6, 3.8, .16, 96, 2.2, 1.1, 'base');
+  for (let i = 0; i < CAP; i++) seg(L.backRail, slotX(i), 3.8, 1.28, slotX(i), 5.4, 1.28, i === 0 ? 'rule zero' : 'rule');
+  solid(L.backRail, -7, 3.6, 1.26, 1.3, 2.6, .7, 'struct');
+  solid(L.backRail, 89, 3.6, 1.26, 1.3, 2.6, .7, 'struct');
+
+  // Gates: the front gate is the stack top and queue exit; the rear gate is the queue entry.
+  const gateLamps = {};
+  function gate(x, name, mirror) {
+    const g = el('g', {class:'gate'}); L.gates.append(g);
+    solid(g, x, 6, 0, 5.4, 2.2, 1.2, 'base');
+    solid(g, x, 19, 0, 5.4, 2.2, 1.2, 'base');
+    solid(g, x + 1, 6.4, 1.2, 1.1, 1.4, 5.2, 'struct');
+    solid(g, x + 1, 19.2, 1.2, 1.1, 1.4, 5.2, 'struct');
+    solid(g, x + .6, 7.3, 5.6, 4.2, 12, 1.1, 'struct');
+    solid(g, x + .8, 7.5, 6.7, 3.8, 11.6, .16, 'plate');
+    for (const y of [8.4, 18.6]) { dot(g, x + 2.8, y, 6.88, .28); dot(g, x + 2.8, y, 6.88, .13); }
+    const lamp = el('g', {class:'gateLamp', 'data-s':''}); g.append(lamp);
+    solid(lamp, x + 3.4, 12.2, 6.7, 1.1, 1.1, .8, 'lamp');
+    dot(lamp, x + 3.95, 12.75, 7.52, .16);
+    const tx = mirror ? x + 1.5 : x + 3.4;
+    text(g, tx, 13, 6.88, name, {size:1.3, anchor:'middle', cls:'dim'});
+    gateLamps[name] = lamp;
+  }
+  gate(-8, 'HEAD', false);
+  gate(77, 'REAR', true);
+
+  // Six node carriages: value cubby, next-pointer plate, index plate, lamp, coupling.
+  const linkEls = [], lampEls = [], ptrEls = [];
+  for (let i = 0; i < CAP; i++) {
+    const cx = slotX(i), g = el('g', {class:'carriage'}); L.carriages.append(g);
+    solid(g, cx - 5.2, 5.4, .16, 10.4, 14.6, .9, 'struct');
+    solid(g, cx - 4.5, 6.1, 1.06, 9, 13.4, .22, 'plate');
+    solid(g, cx - 3.9, 7.1, 1.28, 7.8, 6.6, .18, 'groove');
+    for (const y of [6.5, 19.4]) { dot(g, cx - 4.6, y, 1.08, .24); dot(g, cx + 4.6, y, 1.08, .24); }
+    const ptr = el('g', {class:'ptr', 'data-s':''}); g.append(ptr);
+    solid(ptr, cx - 4, 14.1, 1.06, 8, 2.1, .36, 'plate');
+    solid(ptr, cx - 3.8, 14.3, 1.42, .25, 1.7, .08, 'groove');
+    const ptrText = text(ptr, cx + .2, 15.15, 1.48, '', {size:1.9, anchor:'middle'});
+    ptrEls.push({g:ptr, t:ptrText, last:''});
+    solid(g, cx - 2.1, 16.5, 1.06, 4.2, 1.2, .18, 'plate');
+    text(g, cx, 17.1, 1.24, String(i), {size:1.75, anchor:'middle', cls:'dim'});
+    const lamp = el('g', {class:'lamp', 'data-s':''}); g.append(lamp);
+    solid(lamp, cx + 3.3, 18.1, 1.06, 1.1, 1.1, .75, 'lamp');
+    dot(lamp, cx + 3.85, 18.65, 1.83, .16);
+    lampEls.push(lamp);
+    if (i < CAP - 1) {
+      const link = el('g', {class:'link', 'data-s':''}); g.append(link);
+      solid(link, cx + 4.8, 10.2, 1.06, 2.9, 1.8, .5, 'struct');
+      dot(link, cx + 5.15, 11.1, 1.58, .24);
+      dot(link, cx + 7.3, 11.1, 1.58, .24);
+      linkEls.push(link);
+    }
+  }
+
+  // NULL stop: the last node's pointer leads here, not to another node.
+  const nullG = el('g', {class:'nullStop', 'data-s':''}); L.carriages.append(nullG);
+  solid(nullG, X0 - 2.6, 6, .16, 5.2, 13.4, 1.1, 'base');
+  solid(nullG, X0 - 1.9, 6.7, 1.26, 3.8, 12, .2, 'plate');
+  solid(nullG, X0 - 1.1, 12.2, 1.46, 2.2, 2.2, .7, 'lamp');
+  dot(nullG, X0, 13.3, 2.18, .18);
+  text(nullG, X0, 8.2, 1.48, 'NULL', {size:1.6, anchor:'middle', cls:'dim'});
+
+  // Near rail, in front of the carriages.
+  solid(L.frontRail, -6, 21.6, .16, 96, 2.2, 1.1, 'base');
+  for (let i = 0; i < CAP; i++) seg(L.frontRail, slotX(i), 21.6, 1.28, slotX(i), 23.2, 1.28, 'rule');
+  solid(L.frontRail, -7, 21.4, 1.26, 1.3, 2.6, .7, 'struct');
+  solid(L.frontRail, 89, 21.4, 1.26, 1.3, 2.6, .7, 'struct');
+
+  // Value tiles: built once at slot 0, moved by group transform.
+  const tileEls = [];
+  for (let i = 0; i < CAP; i++) {
+    const g = el('g', {class:'tile', 'data-s':''}); L.tiles.append(g);
+    solid(g, X0 - 3.5, 7.5, 1.48, 7, 6.2, 1.3, 'subject');
+    solid(g, X0 - 3.5, 13.3, 1.48, 7, .25, 1.3, 'plate');
+    const t = text(g, X0, 10.6, 2.78, '', {size:2.5, anchor:'middle'});
+    tileEls.push({g, t, last:''});
+  }
+
+  // Gantry: back half behind the machine, front half and head over it.
+  solid(L.gantryBack, -3, 1, 1.28, 6, 2.2, 1.1, 'struct');
+  solid(L.gantryBack, -1.5, 1.3, 2.38, 3, 1.4, 11, 'struct');
+  solid(L.gantryBack, -2.1, 1.3, 2.38, 1.3, 1.4, 2.2, 'plate');
+  dot(L.gantryBack, 0, 2, 13.38, .3);
+
+  solid(L.gantryFront, -3, 21.4, 1.28, 6, 2.2, 1.1, 'struct');
+  solid(L.gantryFront, -1.5, 21.5, 2.38, 3, 1.4, 11, 'struct');
+  solid(L.gantryFront, -2.1, 21.5, 2.38, 1.3, 1.4, 2.2, 'plate');
+  dot(L.gantryFront, 0, 22.2, 13.38, .3);
+  solid(L.gantryFront, -2, 2.2, 13.4, 4, 19.4, 1.5, 'struct');
+  solid(L.gantryFront, -1.7, 3.2, 14.9, 3.4, 17.4, .16, 'plate');
+  for (let y = 3.6; y <= 20; y += 1.6) seg(L.gantryFront, -1.7, y, 15.08, -.6, y, 15.08, 'rule');
+  const headG = el('g', {class:'head'}); L.gantryFront.append(headG);
+  solid(headG, -2.8, 9.4, 12.6, 5.6, 4.4, 2.4, 'subject');
+  solid(headG, -2.8, 9.4, 14.9, 5.6, .3, .35, 'plate');
+  dot(headG, -2.1, 9.9, 15.02, .22); dot(headG, 2.1, 9.9, 15.02, .22);
+  solid(headG, -1, 10.8, 8.2, 2, 1.6, 4.4, 'struct');
+  const probeG = el('g', {class:'probe'}); headG.append(probeG);
+  solid(probeG, -.5, 10.8, 6.7, 1, 1, 4.4, 'plate');
+  solid(probeG, -1.2, 10.1, 6.2, 2.4, 2.4, .55, 'subject');
+  dot(probeG, 0, 11.3, 6.78, .2);
+
+  // ---- State -> drawing ---------------------------------------------------------
+  let ri = 0, simT = 0, playing = true, target = null, speed = 1;
+  let lastRead = '';
+  const readout = $('#readout');
+  const phaseLabel = {
+    travel:'follow the link', readValue:'read the value field', readPtr:'read the next pointer', load:'take node at gate',
+    lower:'seat node in slot', release:'link node', grab:'take node from slot', lift:'clear the chain',
+    drop:'release node at gate', settle:'chain settled', swap:'reload chain'
+  };
+
+  function render(st) {
+    const hx = off(st.headX, 0, 0);
+    L.gantryBack.setAttribute('transform', tr(hx));
+    L.gantryFront.setAttribute('transform', tr(hx));
+    probeG.setAttribute('transform', tr(off(0, 0, -st.probeD)));
+
+    const chainTiles = st.tiles.filter((tl) => !tl.carry && tl.opacity > .5);
+    const has = (slot) => chainTiles.some((tl) => Math.abs(tl.slot - slot) < .45);
+    const tail = chainTiles.length ? Math.round(Math.max(...chainTiles.map((tl) => tl.slot))) : -1;
+
+    for (let i = 0; i < CAP; i++) {
+      const tl = st.tiles[i];
+      const T = tileEls[i];
+      if (!tl) { T.g.setAttribute('opacity', '0'); T.g.setAttribute('data-s', ''); continue; }
+      T.g.setAttribute('opacity', tl.opacity.toFixed(2));
+      T.g.setAttribute('transform', tr(off(slotX(tl.slot) - X0, 0, tl.z)));
+      const reading = st.readField === 'value' && Math.abs(tl.slot - (st.seen - 1)) < .45;
+      const s = tl.carry ? 'carry' : (reading ? 'read' : '');
+      if (T.g.getAttribute('data-s') !== s) T.g.setAttribute('data-s', s);
+      if (T.last !== String(tl.value)) { T.t.textContent = String(tl.value); T.last = String(tl.value); }
+    }
+    for (let i = 0; i < linkEls.length; i++) {
+      const linked = has(i) && has(i + 1);
+      const s = st.activeLink === i ? 'active' : (linked ? 'linked' : '');
+      if (linkEls[i].getAttribute('data-s') !== s) linkEls[i].setAttribute('data-s', s);
+    }
+    for (let i = 0; i < CAP; i++) {
+      const P = ptrEls[i], str = has(i) ? (has(i + 1) ? `→ ${i + 1}` : '→ NULL') : '';
+      if (P.last !== str) { P.t.textContent = str; P.last = str; }
+      const s = st.activeLink === i || (st.nullHit && i === tail) ? 'active' : '';
+      if (P.g.getAttribute('data-s') !== s) P.g.setAttribute('data-s', s);
+    }
+    nullG.setAttribute('transform', tr(off(slotX(tail + 1) - X0, 0, 0)));
+    const nullState = st.nullHit ? 'end' : '';
+    if (nullG.getAttribute('data-s') !== nullState) nullG.setAttribute('data-s', nullState);
+    for (let i = 0; i < lampEls.length; i++) {
+      const s = i < st.seen ? 'seen' : '';
+      if (lampEls[i].getAttribute('data-s') !== s) lampEls[i].setAttribute('data-s', s);
+    }
+    for (const name of ['HEAD','REAR']) {
+      const s = st.gate === (name === 'HEAD' ? 'front' : 'rear') ? 'live' : '';
+      if (gateLamps[name].getAttribute('data-s') !== s) gateLamps[name].setAttribute('data-s', s);
+    }
+
+    const res = runs[ri].res;
+    let msg;
+    if (st.op === 'walk') {
+      const node = res.visited[st.seen - 1];
+      if (st.phase === 'readValue') msg = `node ${node.index} · value ${node.value}`;
+      else if (st.phase === 'readPtr') msg = st.nullHit ? `node ${node.index} · next pointer = NULL` : `node ${node.index} · next pointer → ${node.index + 1}`;
+      else if (st.seen === 0) msg = 'HEAD → first node';
+      else if (st.nullHit) msg = 'link reached NULL · end of chain';
+      else if (st.seen >= res.visited.length) msg = 'reader returning to HEAD';
+      else msg = `following link ${st.seen - 1} → ${st.seen}`;
+    } else if (st.op === 'reload') {
+      msg = 'reload · ' + res.values.join(' → ');
+    } else {
+      const rule = st.op === 'push' ? 'stack push' : st.op === 'pop' ? 'stack pop' : st.op === 'enqueue' ? 'queue enqueue' : 'queue dequeue';
+      const moved = st.carry !== null ? String(st.carry) : (st.op === 'pop' || st.op === 'dequeue' ? String(res.removed) : String(res.value));
+      msg = `${rule} · node ${moved} · ${st.gate === 'rear' ? 'REAR gate' : 'HEAD gate'}`;
+      if (st.phase !== 'drop' && st.phase !== 'release' && st.phase !== 'settle') msg += ` · chain ${res.before.join(',') || 'empty'}`;
+      else msg += ` · chain ${res.values.join(',') || 'empty'}`;
+    }
+    msg += ` · ${phaseLabel[st.phase] || st.phase}`;
+    if (msg !== lastRead) { readout.textContent = msg; lastRead = msg; }
+  }
+
+  // ---- Clock and controls -------------------------------------------------------
+  const restTime = () => {
+    for (const s of runs[ri].segs) if (s.start + s.dur > simT + 1) return s.start + s.dur;
+    return runs[ri].total;
+  };
+  const playBtn = $('#play');
+  const setPlayLabel = () => { playBtn.textContent = playing ? 'Pause' : 'Play'; };
+  playBtn.addEventListener('click', () => {
+    if (playing) target = restTime();
+    else { playing = true; target = null; }
+    setPlayLabel();
+  });
+  $('#step').addEventListener('click', () => { playing = true; target = restTime(); setPlayLabel(); });
+  $('#restart').addEventListener('click', () => { ri = 0; simT = 0; playing = true; target = null; lastRead = ''; setPlayLabel(); });
+  $('#speed').addEventListener('click', (e) => { speed = speed === 1 ? 2 : 1; e.currentTarget.textContent = `Speed ${speed}×`; });
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); $('#step').click(); }
+  });
+
+  const fig = $('#fig'), themeBtn = $('#theme');
+  let themeMode = 'auto';
+  const applyTheme = () => {
+    const t = themeMode === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : themeMode;
+    fig.setAttribute('data-theme', t); themeBtn.textContent = `Theme: ${themeMode}`;
+  };
+  themeBtn.addEventListener('click', () => { themeMode = themeMode === 'auto' ? 'light' : themeMode === 'light' ? 'dark' : 'auto'; applyTheme(); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (themeMode === 'auto') applyTheme(); });
+  applyTheme();
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    ri = 0; playing = false;
+    const s = runs[0].segs.find((seg) => seg.phase === 'readPtr' && seg.index === 2);
+    simT = s ? s.start + 220 : runs[0].segs[1].start;
+    $('#hint').textContent = 'Reduced motion · still frame · Step advances one action';
+  }
+  setPlayLabel();
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      const visible = entries[0].isIntersecting;
+      if (!visible && playing && target === null) target = restTime();
+      else if (visible && playing) target = null;
+    }, {threshold:.05}).observe(fig);
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (playing || target !== null) simT += dt * 1000 * speed;
+    if (target !== null && simT >= target) { simT = target; target = null; playing = false; setPlayLabel(); }
+    if (simT >= runs[ri].total) { ri = (ri + 1) % runs.length; simT = 0; lastRead = ''; }
+    render(sampleAt(runs[ri], simT));
+    requestAnimationFrame(frame);
+  }
+  $('#check').textContent = checkText;
+  requestAnimationFrame(frame);
+
+  // Floating-line check, exposed for the console; prints only with #check in the URL.
+  window.lineCheck = () => {
+    const svg = document.querySelector('svg'), T = 1;
+    const at = (e, x, y) => { const m = e.getScreenCTM(), p = new DOMPoint(x, y).matrixTransform(m); return [p.x, p.y]; };
+    const edges = [], dots = [], ends = [];
+    for (const g of svg.querySelectorAll('polygon')) {
+      const v = [...g.points].map((q) => at(g, q.x, q.y));
+      v.forEach((a, i) => edges.push([a, v[(i + 1) % v.length]]));
+    }
+    for (const c of svg.querySelectorAll('circle')) dots.push([at(c, +c.getAttribute('cx'), +c.getAttribute('cy')), +c.getAttribute('r') || 1]);
+    const lines = [...svg.querySelectorAll('path,polyline')].filter((p) => !/z\s*$/i.test(p.getAttribute('d') || '') && !p.hasAttribute('data-free') && p.getTotalLength?.() > 0);
+    const endsOf = (p) => { const L = p.getTotalLength(), a = p.getPointAtLength(0), b = p.getPointAtLength(L); return [at(p, a.x, a.y), at(p, b.x, b.y)]; };
+    lines.forEach((p) => ends.push([p, endsOf(p)]));
+    const dSeg = ([x, y], [[ax, ay], [bx, by]]) => { const dx = bx - ax, dy = by - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(x - ax - t * dx, y - ay - t * dy); };
+    const lands = (pt, self) => edges.some((e) => dSeg(pt, e) <= T) || dots.some(([c, r]) => Math.hypot(pt[0] - c[0], pt[1] - c[1]) <= r + T) || ends.some(([p, e]) => p !== self && e.some((q) => Math.hypot(pt[0] - q[0], pt[1] - q[1]) <= T));
+    return ends.filter(([p, e]) => !e.some((pt) => lands(pt, p))).map(([p]) => p.id || p.getAttribute('class') || 'path');
+  };
+  if (location.hash === '#check') console.log('floating lines:', window.lineCheck());
+})();
+</script>
+</body>
+</html>
