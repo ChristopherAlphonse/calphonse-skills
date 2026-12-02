@@ -1,6 +1,6 @@
 ---
 name: restate
-description:  Restate the user's request in plain, natural language to demonstrate understanding of their goals, underlying problem, constraints, and desired outcome.
+description: Restate the user's request in plain, natural language to demonstrate understanding of their goals, underlying problem, constraints, and desired outcome.
 
 ---
 
