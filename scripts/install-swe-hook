@@ -72,7 +72,7 @@ def claude(dry):
 
 
 def kiro(dry):
-    """Link the skill as an always-on steering file. Kiro CLI and IDE both load ~/.kiro/steering, so one link covers both.
+    """Link the skill as an always-on steering file. Kiro CLI loads ~/.kiro/steering into every session.
 
     A per-agent agentSpawn hook is not used: the default agent never runs it. A file you wrote yourself is never replaced.
     """

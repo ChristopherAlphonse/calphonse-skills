@@ -2,7 +2,7 @@
 
 A skill description loads only when the agent decides the task matches. A hook injects the skill body at session start instead, so `swe` is active from the first message.
 
-`hooks/activate` prints the skill body with front-matter removed. Claude Code and Kiro add that stdout to the conversation. Replace `SKILLS_DIR` with where skills live on your machine (e.g. `~/.agents/skills`). Run `SKILLS_DIR/swe/hooks/activate` once by hand first. It should print the rules.
+`hooks/activate` prints the skill body with front-matter removed. Claude Code adds that stdout to the conversation. Replace `SKILLS_DIR` with where skills live on your machine (e.g. `~/.agents/skills`). Run `SKILLS_DIR/swe/hooks/activate` once by hand first. It should print the rules.
 
 ## Automatic
 
@@ -31,7 +31,7 @@ Add to `~/.claude/settings.json` (all projects) or a project's `.claude/settings
 
 ## Kiro
 
-Kiro CLI and IDE both load `~/.kiro/steering/*.md` into every session, so one steering link covers both. `scripts/install-swe-hook` creates it:
+Kiro CLI loads `~/.kiro/steering/*.md` into every session. `scripts/install-swe-hook` creates it:
 
 ```sh
 ln -s SKILLS_DIR/swe/SKILL.md ~/.kiro/steering/swe.md
@@ -59,4 +59,4 @@ Say "stop swe" or "normal mode" in the session. To remove it for good, delete th
 
 ## Not measured
 
-Kiro: the steering link is confirmed (the `swe` rule loads in a Kiro CLI session). The `.kiro/hooks/route.json` hooks were not run in a real session. The others were not run against real CLIs. Run one session in each and confirm the reply ends with the skipped-and-risk line.
+Kiro: the steering link is confirmed (the `swe` rule loads in a Kiro CLI session). The `.kiro/hooks/route.json` router hook is confirmed too: in a Kiro CLI 3.8.1 session it ran on the prompt and the model saw its picks. The others were not run against real CLIs. Run one session in each and confirm the reply ends with the skipped-and-risk line.

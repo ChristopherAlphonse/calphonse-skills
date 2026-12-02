@@ -83,7 +83,7 @@ Skill = Markdown file agent reads when task matches. Name it in prompt, type `/q
 `scripts/route "<task>"` picks skills without a model. Reads prompt, changed files (git or `--files`), git state; prints `name`, `path`, `reason` per skill. Plain Python, no deps, same in any shell or agent CLI.
 
 - Rules and file-type table (`stack`): `scripts/route-rules.json`.
-- Claude Code (`.claude/settings.json`) and Kiro run it every prompt via `scripts/route-hook`. Kiro: `.kiro/hooks/route.json` runs it (CLI V3 and IDE). Not tested on a real Kiro session yet.
+- Claude Code (`.claude/settings.json`) and Kiro run it every prompt via `scripts/route-hook`. Kiro CLI: `.kiro/hooks/route.json` runs it, confirmed on Kiro CLI 3.8.1.
 - CLIs without prompt hook (OpenCode, Codex, Gemini): follow [AGENTS.md](AGENTS.md), run `scripts/route` first.
 - `scripts/route --check` fails if a rule names missing skill or `AGENTS.md` skill has no rule. `.githooks/post-merge` runs it. Tests: `python -m unittest discover -s tests`.
 
@@ -225,7 +225,7 @@ done
 
 `~/.config/opencode/skills` = path OpenCode reads (`skills.paths` in `opencode.json`). `SKILL.md` edits apply immediately. No reinstall, no copy.
 
-To make `swe` active from first message in Claude Code, Kiro, OpenCode: run `git config core.hooksPath .githooks` once. Then `scripts/install-swe-hook` runs on every pull and every Claude Code session here. Same path enables `.githooks/commit-msg`, which rejects `Co-Authored-By` and runs commitlint. Run `npm ci` once at the repo root so the hook can find commitlint. See [swe/references/always-on.md](swe/references/always-on.md).
+To make `swe` active from first message in Claude Code, Kiro, OpenCode: run `git config core.hooksPath .githooks` once. Then `scripts/install-swe-hook` runs on every pull and every Claude Code or Kiro CLI session here. Same path enables `.githooks/commit-msg`, which rejects `Co-Authored-By` and runs commitlint. Run `npm ci` once at the repo root so the hook can find commitlint. See [swe/references/always-on.md](swe/references/always-on.md).
 
 Leave `~/.agents/skills` alone: Skills CLI and its lockfile own it.
 
