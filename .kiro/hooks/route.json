@@ -1,0 +1,19 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "skill-router",
+      "description": "Run scripts/route on each prompt and print the skills to load.",
+      "trigger": "UserPromptSubmit",
+      "action": { "type": "command", "command": "scripts/route-hook" },
+      "timeout": 10
+    },
+    {
+      "name": "install-swe",
+      "description": "Keep the swe steering link current when a session starts in this repo.",
+      "trigger": "SessionStart",
+      "action": { "type": "command", "command": "scripts/install-swe-hook --quiet" },
+      "timeout": 10
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Wire the swe always-on hook into Claude Code, Kiro and OpenCode, and the status line into Claude Code.
+"""Wire swe always-on into Claude Code (hook), Kiro (steering link) and OpenCode (instructions), and the status line into Claude Code.
 
-Kiro and OpenCode have no custom status line command, so they get only the hook.
+Kiro and OpenCode have no custom status line command, so they get only the skill.
 Safe to re-run: an entry that is already present is left alone.
 Use --dry-run to print what would change without writing.
 Details: swe/references/always-on.md
@@ -71,15 +71,20 @@ def claude(dry):
         say(f"claude: already set in {path}")
 
 
-def kiro(dry, agent):
-    path = HOME / ".kiro" / "agents" / f"{agent}.json"
-    data = load(path)
-    data.setdefault("name", agent)
-    spawn = data.setdefault("hooks", {}).setdefault("agentSpawn", [])
-    if any(h.get("command") == HOOK for h in spawn):
-        return say(f"kiro: already set in {path}")
-    spawn.append({"command": HOOK})
-    save(path, data, dry)
+def kiro(dry):
+    """Link the skill as an always-on steering file. Kiro CLI and IDE both load ~/.kiro/steering, so one link covers both.
+
+    A per-agent agentSpawn hook is not used: the default agent never runs it. A file you wrote yourself is never replaced.
+    """
+    link = HOME / ".kiro" / "steering" / "swe.md"
+    if link.exists():  # false for a dangling link
+        return say(f"kiro: already set in {link}")
+    say(f"{'would link' if dry else 'linked'} {link} -> {SKILL}")
+    if dry:
+        return
+    link.parent.mkdir(parents=True, exist_ok=True)
+    link.unlink(missing_ok=True)  # a dangling link from a deleted checkout
+    link.symlink_to(SKILL)
 
 
 def opencode(dry):
@@ -110,7 +115,6 @@ def githooks(dry):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dry-run", action="store_true", help="print changes, write nothing")
-    ap.add_argument("--kiro-agent", default="default", help="Kiro agent config name (~/.kiro/agents/NAME.json)")
     ap.add_argument("--quiet", action="store_true", help="no output on success (for hooks)")
     args = ap.parse_args()
     global QUIET
@@ -121,10 +125,9 @@ def main():
     if any(REPO.resolve().is_relative_to(Path(t).resolve()) for t in (tempfile.gettempdir(), "/tmp")):
         return say(f"skipped: {REPO} is a temporary checkout, so its paths would not last")
     claude(args.dry_run)
-    kiro(args.dry_run, args.kiro_agent)
+    kiro(args.dry_run)
     opencode(args.dry_run)
     githooks(args.dry_run)
-    say("Kiro IDE users: steering files are separate, see swe/references/always-on.md")
 
 
 if __name__ == "__main__":

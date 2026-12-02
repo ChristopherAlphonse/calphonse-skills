@@ -83,7 +83,7 @@ Skill = Markdown file agent reads when task matches. Name it in prompt, type `/q
 `scripts/route "<task>"` picks skills without a model. Reads prompt, changed files (git or `--files`), git state; prints `name`, `path`, `reason` per skill. Plain Python, no deps, same in any shell or agent CLI.
 
 - Rules and file-type table (`stack`): `scripts/route-rules.json`.
-- Claude Code (`.claude/settings.json`) and Kiro run it every prompt via `scripts/route-hook`. Kiro: add `{"command": "REPO/scripts/route-hook"}` under `userPromptSubmit`. Not tested on real Kiro CLI yet.
+- Claude Code (`.claude/settings.json`) and Kiro run it every prompt via `scripts/route-hook`. Kiro: `.kiro/hooks/route.json` runs it (CLI V3 and IDE). Not tested on a real Kiro session yet.
 - CLIs without prompt hook (OpenCode, Codex, Gemini): follow [AGENTS.md](AGENTS.md), run `scripts/route` first.
 - `scripts/route --check` fails if a rule names missing skill or `AGENTS.md` skill has no rule. `.githooks/post-merge` runs it. Tests: `python -m unittest discover -s tests`.
 

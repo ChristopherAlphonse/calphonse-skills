@@ -6,14 +6,14 @@ A skill description loads only when the agent decides the task matches. A hook i
 
 ## Automatic
 
-`scripts/install-swe-hook` adds all three entries below using this repo's path and skips any that already exist. It runs by itself:
+`scripts/install-swe-hook` adds the entries below using this repo's path and skips any that already exist. It runs by itself:
 
 - **git:** `.githooks/post-merge` and `.githooks/post-checkout` run it after `git pull`, merge and checkout. Git reads `.githooks` only after `git config core.hooksPath .githooks` in a clone. Do that once per clone.
 - **Claude Code:** the repo's `.claude/settings.json` runs it at session start whenever you open Claude Code inside this repo.
 
-It also sets Claude Code's `statusLine` to `scripts/statusline` (model, folder, git branch, context used, 5-hour and 7-day usage with what's left and when it resets, and the last skill used in the last 30 minutes; needs Python 3, and usage figures appear only for Claude.ai subscribers), but only when `~/.claude/settings.json` has no `statusLine` yet. One you set yourself is never replaced. Kiro and OpenCode have no custom status line command, so they get only the hook.
+It also sets Claude Code's `statusLine` to `scripts/statusline` (model, folder, git branch, context used, 5-hour and 7-day usage with what's left and when it resets, and the last skill used in the last 30 minutes; needs Python 3, and usage figures appear only for Claude.ai subscribers), but only when `~/.claude/settings.json` has no `statusLine` yet. One you set yourself is never replaced. Kiro and OpenCode have no custom status line command, so they get only the skill.
 
-Run it by hand with `--dry-run` to preview. Pass `--kiro-agent NAME` if your Kiro agent isn't called `default`. It cannot edit a config with comments (JSONC). Add those by hand from the sections below.
+Run it by hand with `--dry-run` to preview. It cannot edit a config with comments (JSONC). Add those by hand from the sections below.
 
 ## Claude Code
 
@@ -31,17 +31,15 @@ Add to `~/.claude/settings.json` (all projects) or a project's `.claude/settings
 
 ## Kiro
 
-CLI: add the hook to the agent config you chat with (`.kiro/agents/NAME.json`, or `~/.kiro/agents/NAME.json`).
+Kiro CLI and IDE both load `~/.kiro/steering/*.md` into every session, so one steering link covers both. `scripts/install-swe-hook` creates it:
 
-```json
-{
-  "hooks": {
-    "agentSpawn": [{ "command": "SKILLS_DIR/swe/hooks/activate" }]
-  }
-}
+```sh
+ln -s SKILLS_DIR/swe/SKILL.md ~/.kiro/steering/swe.md
 ```
 
-IDE: Kiro steering files load from `.kiro/steering/` with `inclusion: always` front-matter. Create `~/.kiro/steering/swe.md` starting with that front-matter, then the body of `SKILL.md`. Copy it again after you edit the skill.
+The file has no `inclusion:` front-matter, which Kiro treats as always. Skill edits apply next session. `hooks/activate` is not used here. A per-agent `agentSpawn` hook is not used either, because the default agent never runs it.
+
+Inside this repo, `.kiro/hooks/route.json` runs `scripts/route-hook` on each prompt and `scripts/install-swe-hook` at session start, like `.claude/settings.json` does. To route in every workspace, copy it to `~/.kiro/hooks/` and use absolute paths (CLI V3).
 
 ## OpenCode
 
@@ -61,4 +59,4 @@ Say "stop swe" or "normal mode" in the session. To remove it for good, delete th
 
 ## Not measured
 
-None of these was run against the real CLIs when written. Run one session in each and confirm the reply ends with the skipped-and-risk line.
+Kiro: the steering link is confirmed (the `swe` rule loads in a Kiro CLI session). The `.kiro/hooks/route.json` hooks were not run in a real session. The others were not run against real CLIs. Run one session in each and confirm the reply ends with the skipped-and-risk line.
