@@ -211,6 +211,8 @@ Output goes in `.planning/*` in the target project, not `docs/`, home dirs, or c
 
 ## Local Setup
 
+`alphonse/` is a git submodule of [Alphonse](https://github.com/ChristopherAlphonse/Alphonse). Clone with `git clone --recurse-submodules`, or run `git submodule update --init` in an existing clone. To pull Alphonse's latest commit: `git submodule update --remote alphonse`, then commit the new pin.
+
 Edit a skill and apply globally without reinstall: symlink repo into the skill store OpenCode reads:
 
 ```bash

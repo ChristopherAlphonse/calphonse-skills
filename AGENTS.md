@@ -6,6 +6,7 @@ All skills live at the repository root as `{skill-name}/SKILL.md`. `AGENTS.md` i
 
 | Skill | Description |
 | --- | --- |
+| [alphonse](alphonse/SKILL.md) | Submodule of [Alphonse](https://github.com/ChristopherAlphonse/Alphonse): drive a feature from idea to a reviewed local commit by chaining skills as stages on a board, or run read-only review jobs |
 | [architecture-review](architecture-review/SKILL.md) | Read-only architecture and distributed-systems review: complexity, bottlenecks, reliability risks, and cost savings, with findings marked VERIFIED / [ASSUMPTION] / [NEEDS MEASUREMENT] |
 | [aws](aws/SKILL.md) | Index and router for AWS work: CLI/SDK, IaC, IAM, networking, storage, databases, compute, containers, serverless, messaging, CI/CD, security, observability, billing, Bedrock/SageMaker, Cognito auth |
 | [code-review-frontend](code-review-frontend/SKILL.md) | Multi-agent PR review orchestrator: discovers quality tooling, spawns parallel specialist agents (incl. TypeScript + React 19 reviewer), reports verified findings only, never fixes |

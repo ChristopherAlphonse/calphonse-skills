@@ -24,6 +24,7 @@
     {"skills": ["prove-it-works"], "when": "prove it|\\buat\\b|verify (that )?it works|confirm (that )?it works|really done|is it done", "reason": "verify a finished task"},
     {"skills": ["prove-it-works"], "when": "\\b(done|finished|complete|completed)\\b", "git": "dirty", "reason": "work finished with uncommitted changes"},
     {"skills": ["whats-going-on"], "when": "what'?s going on|onboard|unfamiliar (repo|codebase)|map (this |the )?(repo|codebase)|new to this (repo|codebase)", "reason": "codebase orientation"},
+    {"skills": ["alphonse"], "when": "\\balphonse\\b|software factory|\\bthe board\\b|end[- ]to[- ]end feature|feature end[- ]to[- ]end", "reason": "drive a whole feature through the board"},
     {"skills": ["architecture-review"], "when": "architecture review|distributed systems|reduce (infra|infrastructure) cost|find bottlenecks|simplify (my |the )?architecture|make this scalable", "reason": "architecture audit"},
     {"skills": ["demo-script"], "when": "demo script|sprint demo|show[- ]and[- ]tell|feature walkthrough|demo this", "reason": "spoken demo"},
     {"skills": ["documentation-writer"], "when": "\\bdocs\\b|documentation|\\breadme\\b|tutorial|how-to guide|diataxis|product copy", "reason": "documentation writing"},

@@ -1,0 +1,3 @@
+[submodule "alphonse"]
+	path = alphonse
+	url = https://github.com/ChristopherAlphonse/Alphonse.git
