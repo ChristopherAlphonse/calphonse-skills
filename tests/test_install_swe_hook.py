@@ -1,4 +1,5 @@
 import importlib.machinery
+import json
 import importlib.util
 import tempfile
 import unittest
@@ -39,6 +40,31 @@ class KiroSteeringLink(unittest.TestCase):
             link.symlink_to(Path(home) / "gone" / "swe" / "SKILL.md")
             mod.kiro(dry=False)
             self.assertEqual(link.resolve(), Path(mod.SKILL).resolve())
+
+
+class KiroSkillsAndRouter(unittest.TestCase):
+    def test_links_every_skill_and_writes_the_global_router_hook(self):
+        with tempfile.TemporaryDirectory() as home:
+            mod = load(home)
+            skills = Path(home) / ".kiro" / "skills"
+            mine = skills / "swe"
+            mine.mkdir(parents=True)  # a skill you installed yourself stays
+            mod.kiro(dry=False)
+            names = {p.parent.name for p in mod.REPO.glob("*/SKILL.md")}
+            self.assertEqual({p.name for p in skills.iterdir()}, names)
+            self.assertFalse(mine.is_symlink())
+            hook = json.loads((Path(home) / ".kiro" / "hooks" / "calphonse-skills.json").read_text())
+            self.assertEqual(hook["hooks"][0]["trigger"], "UserPromptSubmit")
+            self.assertEqual(hook["hooks"][0]["action"]["command"], mod.ROUTE_HOOK)
+
+    def test_rewrites_a_stale_router_path(self):
+        with tempfile.TemporaryDirectory() as home:
+            mod = load(home)
+            path = Path(home) / ".kiro" / "hooks" / "calphonse-skills.json"
+            path.parent.mkdir(parents=True)
+            path.write_text('{"version": "v1", "hooks": [{"action": {"command": "/gone/route-hook"}}]}')
+            mod.kiro(dry=False)
+            self.assertIn(mod.ROUTE_HOOK, path.read_text())
 
 
 if __name__ == "__main__":

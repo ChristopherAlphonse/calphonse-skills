@@ -39,7 +39,7 @@ ln -s SKILLS_DIR/swe/SKILL.md ~/.kiro/steering/swe.md
 
 The file has no `inclusion:` front-matter, which Kiro treats as always. Skill edits apply next session. `hooks/activate` is not used here. A per-agent `agentSpawn` hook is not used either, because the default agent never runs it.
 
-Inside this repo, `.kiro/hooks/route.json` runs `scripts/route-hook` on each prompt and `scripts/install-swe-hook` at session start, like `.claude/settings.json` does. To route in every workspace, copy it to `~/.kiro/hooks/` and use absolute paths (CLI V3).
+The installer also links every skill in this repo into `~/.kiro/skills/` (a skill you installed yourself is kept) and writes `~/.kiro/hooks/calphonse-skills.json`, which runs `scripts/route-hook` on each prompt in every repo. `.kiro/hooks/install-swe.json` reruns the installer at each Kiro session started in this repo, so new skills and a moved checkout are picked up.
 
 ## OpenCode
 
@@ -59,4 +59,4 @@ Say "stop swe" or "normal mode" in the session. To remove it for good, delete th
 
 ## Not measured
 
-Kiro: the steering link is confirmed (the `swe` rule loads in a Kiro CLI session). The `.kiro/hooks/route.json` router hook is confirmed too: in a Kiro CLI 3.8.1 session it ran on the prompt and the model saw its picks. The others were not run against real CLIs. Run one session in each and confirm the reply ends with the skipped-and-risk line.
+Kiro: the steering link is confirmed (the `swe` rule loads in a Kiro CLI session). The global router hook is confirmed too: in Kiro CLI 3.8.1 sessions in this repo and in another repo it ran once per prompt and the model saw its picks. The others were not run against real CLIs. Run one session in each and confirm the reply ends with the skipped-and-risk line.

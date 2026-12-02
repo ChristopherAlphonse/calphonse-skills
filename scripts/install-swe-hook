@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Wire swe always-on into Claude Code (hook), Kiro (steering link) and OpenCode (instructions), and the status line into Claude Code.
+For Kiro it also links every skill into ~/.kiro/skills and installs the skill router as a global hook.
 
 Kiro and OpenCode have no custom status line command, so they get only the skill.
 Safe to re-run: an entry that is already present is left alone.
@@ -9,6 +10,7 @@ Details: swe/references/always-on.md
 import argparse
 import json
 import os
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -18,6 +20,7 @@ REPO = Path(__file__).resolve().parent.parent
 HOOK = str(REPO / "swe" / "hooks" / "activate")
 SKILL = str(REPO / "swe" / "SKILL.md")
 STATUSLINE = str(REPO / "scripts" / "statusline")
+ROUTE_HOOK = str(REPO / "scripts" / "route-hook")
 HOME = Path(os.environ.get("HOME", "~")).expanduser()
 
 
@@ -71,20 +74,40 @@ def claude(dry):
         say(f"claude: already set in {path}")
 
 
-def kiro(dry):
-    """Link the skill as an always-on steering file. Kiro CLI loads ~/.kiro/steering into every session.
+def link(dst, src, dry):
+    """Symlink dst to src. An existing file or live link is never replaced; a dangling one (deleted checkout) is."""
+    if dst.exists():  # false for a dangling link
+        return False
+    say(f"{'would link' if dry else 'linked'} {dst} -> {src}")
+    if not dry:
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.unlink(missing_ok=True)
+        dst.symlink_to(src)
+    return True
 
-    A per-agent agentSpawn hook is not used: the default agent never runs it. A file you wrote yourself is never replaced.
+
+def kiro(dry):
+    """swe always on (steering link), every skill installed (skill links), and the router on every prompt in any repo (global hook).
+
+    A per-agent agentSpawn hook is not used: the default agent never runs it.
     """
-    link = HOME / ".kiro" / "steering" / "swe.md"
-    if link.exists():  # false for a dangling link
-        return say(f"kiro: already set in {link}")
-    say(f"{'would link' if dry else 'linked'} {link} -> {SKILL}")
-    if dry:
-        return
-    link.parent.mkdir(parents=True, exist_ok=True)
-    link.unlink(missing_ok=True)  # a dangling link from a deleted checkout
-    link.symlink_to(SKILL)
+    kiro_dir = HOME / ".kiro"
+    changed = link(kiro_dir / "steering" / "swe.md", SKILL, dry)
+    for skill in sorted(REPO.glob("*/SKILL.md")):
+        changed |= link(kiro_dir / "skills" / skill.parent.name, skill.parent, dry)
+    path = kiro_dir / "hooks" / "calphonse-skills.json"
+    hook = {"version": "v1", "hooks": [{
+        "name": "skill-router",
+        "description": "Run calphonse-skills scripts/route on each prompt and print the skills to load.",
+        "trigger": "UserPromptSubmit",
+        "action": {"type": "command", "command": shlex.quote(ROUTE_HOOK)},
+        "timeout": 10,
+    }]}
+    if load(path) != hook:  # this file belongs to the installer, so a stale path is rewritten
+        save(path, hook, dry)
+        changed = True
+    if not changed:
+        say(f"kiro: already set in {kiro_dir}")
 
 
 def opencode(dry):

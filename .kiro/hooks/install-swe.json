@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "install-swe",
+      "description": "Run scripts/install-swe-hook at session start: swe steering link, skill links, and the global skill-router hook.",
+      "trigger": "SessionStart",
+      "action": { "type": "command", "command": "scripts/install-swe-hook --quiet" },
+      "timeout": 10
+    }
+  ]
+}
