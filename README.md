@@ -136,7 +136,7 @@ Skill = Markdown file agent reads when task matches. Name it in prompt, type `/q
 | [nextjs-proxy-csp-hardening](nextjs-proxy-csp-hardening/SKILL.md)   | Secure `proxy.ts`: CSP, nonces, security headers, `middleware.ts` migration. CSP bypass reference for authorized testing.                 | Adding or auditing CSP in Next.js App Router.        |
 | [docker-app-sandboxing](docker-app-sandboxing/SKILL.md)             | Runs app work and agents in Docker Sandbox (`sbx`): least-privilege mounts, private clones, network policy, credential proxy, reviewed retrieval. | Running unfamiliar code or autonomous agent on a repo. |
 | [dotnet](dotnet/SKILL.md)                                           | Router. Picks guide for ASP.NET Core Web API (endpoints, DTOs, error middleware, OpenAPI) or design pattern review (Command, Factory, Repository, DI, SOLID). | C# or .NET work.                                     |
-| [aws](aws/SKILL.md)                                                 | Router. Picks one of 24 guides (IAM, CDK, CloudFormation, networking, databases, serverless, Bedrock, billing...), loads only it.         | AWS service, credentials, or infra code.             |
+| [aws](aws/SKILL.md)                                                 | Router over AWS's own skill toolkit (git submodule). Picks one of 28 core skills or 100+ specialized ones, loads only it.    | AWS service, credentials, or infra code.             |
 | [python](python/SKILL.md)                                           | Router. Picks one of 16 guides (asyncio, pytest, typing, packaging, uv, observability, performance...), loads only it.                    | Writing or reviewing Python.                         |
 
 ### Review
@@ -184,7 +184,7 @@ No lockfile. Git tracks versions. The Skills CLI owns its own lockfile in `~/.ag
 | Path | What lives there |
 | --- | --- |
 | `<skill-name>/` | The installable unit: `SKILL.md`, plus optional `references/`, `scripts/` and tests. One job per folder. |
-| `aws/` | One router skill over a vendored AWS reference library. |
+| `aws/` | One router skill over AWS's agent toolkit, mounted as the `aws/toolkit` git submodule. |
 | `scripts/`, `tests/` | Repo-wide tooling and its tests: routing, hooks, commit checks, CI checks. |
 | `.github/`, `.githooks/`, `.claude/`, `.vscode/`, `commitlint.config.js`, `package.json` | CI and local setup for this repo only. |
 | `_bmad/` | Local, gitignored BMad scaffolding. Not part of the skill library. |
