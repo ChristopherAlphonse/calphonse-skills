@@ -3,6 +3,7 @@
 __pycache__/
 .claude/*
 !.claude/settings.json
+!.claude/agents
 _bmad
 _bmad-
 _bmad-output/

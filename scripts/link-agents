@@ -1,0 +1,12 @@
+#!/bin/sh
+# Claude Code loads agents only from this repo's .claude/agents. The alphonse submodule ships its
+# stage agents (alphonse-spec, alphonse-build, ...) in alphonse/.claude/agents, so link that dir.
+# Safe to re-run. Runs from the SessionStart hook and the git hooks.
+root="$(cd "$(dirname "$0")/.." && pwd)"
+src="alphonse/.claude/agents"
+[ -d "$root/$src" ] || git -C "$root" submodule update --init alphonse >/dev/null 2>&1
+[ -d "$root/$src" ] || { echo "link-agents: $src missing (submodule not initialised)" >&2; exit 0; }
+mkdir -p "$root/.claude"
+[ "$(readlink "$root/.claude/agents" 2>/dev/null)" = "../$src" ] && exit 0
+[ -e "$root/.claude/agents" ] && { echo "link-agents: .claude/agents exists and is not the expected link" >&2; exit 0; }
+ln -sfn "../$src" "$root/.claude/agents"

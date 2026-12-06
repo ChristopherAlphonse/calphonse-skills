@@ -1,3 +1,5 @@
 #!/bin/sh
 # Keep the swe always-on hook wired into Claude Code, Kiro and OpenCode after the repo changes.
-exec "$(git rev-parse --show-toplevel)/scripts/install-swe-hook" --quiet
+root="$(git rev-parse --show-toplevel)"
+"$root/scripts/link-agents"
+exec "$root/scripts/install-swe-hook" --quiet
