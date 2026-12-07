@@ -1,6 +1,6 @@
 # Guardrails
 
-- Do not invent facts, product behavior, commands, or examples. Mark unknowns or ask.
-- Prefer the shortest document that helps the stated audience accomplish the stated goal.
-- Keep edits scoped to the requested document. Do not rewrite adjacent docs unless asked.
-- Verify code snippets, commands, links, and claims against provided sources or the local repo when possible.
+- Never invent facts, product behavior, commands or examples. Mark unknowns or ask.
+- Write the shortest document that gets the stated audience to the stated goal.
+- Edit only the requested document, not adjacent docs.
+- Verify snippets, commands, links and claims against provided sources or the local repo.

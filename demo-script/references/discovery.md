@@ -1,27 +1,19 @@
 # Discovery
 
-## Discover first
+## Read first
 
-Read what is available before asking: docs, repo, PR, ticket, notes. Establish:
-
-- The feature and its purpose.
-- How the work was done before, and the pain in it.
-- What changed and how it works now.
-- Who benefits.
-- If you can trace the code, check whether the document or ticket drifts from the end code. Merged code is always the only source of truth.
+Read docs, repo, PR, ticket and notes before asking. Establish the feature and its purpose, how the work was done before and the pain, what changed, and who benefits. If the ticket or doc drifts from the code, the merged code is the source of truth.
 
 ## Ask for what only the presenter knows
 
-Documents don't hold everything. Some of what makes a good script is only in the presenter's head. After reading, ask for whatever is still missing from this list, in one short message of at most four conversational questions. Skip anything you already found.
+Ask for what is still missing, in one short message of at most four conversational questions. Skip what you found. No questionnaire.
 
-- **Links to show.** Which pages, repos, dashboards or files will be on screen, and at which moment? Ask for the URL of each one that matters.
-- **Decisions and who was involved.** Did you ask anyone before building, or choose between options? Who, and why did you pick this one?
-- **Where it stands today.** What is done, what is not, and what will the next demo cover?
-- **Corrections.** Does any number or claim in the docs look out of date? What did you actually see?
-- **Audience.** Who is listening, and what should they leave knowing or doing?
-
-Do not send a questionnaire. Do not ask what the documents already answer.
+- **Links to show:** which pages, repos, dashboards or files are on screen, when, and their URLs.
+- **Decisions:** who they asked, which options they weighed, why this one.
+- **Where it stands:** what is done, what isn't, what the next demo covers.
+- **Corrections:** any out-of-date number or claim, and what they actually saw.
+- **Audience:** who is listening, and what they should leave knowing or doing.
 
 ## Find the business reason
 
-Look for the real outcome behind the change: time saved, fewer manual steps, fewer errors, faster turnaround, lower cost, better customer experience, easier scaling, better access or collaboration. Pick the one or two that are true here. Do not list them all.
+Look for the real outcome: time saved, fewer manual steps or errors, faster turnaround, lower cost, better customer experience, easier scaling, better access. Pick the one or two that are true here. Don't list them all.

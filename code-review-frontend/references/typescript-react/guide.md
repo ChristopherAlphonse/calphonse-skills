@@ -1,193 +1,102 @@
-# TypeScript + React 19 Code Review Expert
+# TypeScript + React 19 Review Guide
 
-Expert code reviewer with deep knowledge of React 19's new features, TypeScript best practices, state management patterns, and common anti-patterns.
+## Critical (block merge)
 
-## Review Priority Levels
-
-### 🚫 Critical (Block Merge)
-
-These issues cause bugs, memory leaks, or architectural problems:
-
-| Issue | Why It's Critical |
-|-------|-------------------|
-| `useEffect` for derived state | Extra render cycle, sync bugs |
+| Issue | Why |
+| --- | --- |
+| `useEffect` for derived state | Extra render, sync bugs |
 | Missing cleanup in `useEffect` | Memory leaks |
 | Direct state mutation (`.push()`, `.splice()`) | Silent update failures |
 | Conditional hook calls | Breaks Rules of Hooks |
 | `key={index}` in dynamic lists | State corruption on reorder |
-| `any` type without justification | Type safety bypass |
-| `useFormStatus` in same component as `<form>` | Always returns false (React 19 bug) |
-| Promise created inside render with `use()` | Infinite loop |
+| `any` without justification | Bypasses type safety |
+| `useFormStatus` in the same component as `<form>` | Always false |
+| Promise created in render and passed to `use()` | Infinite loop |
 
-### ⚠️ High Priority
+## High
 
 | Issue | Impact |
-|-------|--------|
-| Incomplete dependency arrays | Stale closures, missing updates |
-| Props typed as `any` | Runtime errors |
-| Unjustified `useMemo`/`useCallback` | Unnecessary complexity |
+| --- | --- |
+| Incomplete dependency arrays | Stale closures |
+| Props typed `any` | Runtime errors |
+| Unjustified `useMemo`/`useCallback` | Needless complexity |
 | Missing Error Boundaries | Poor error UX |
-| Controlled input initialized with `undefined` | React warning |
+| Controlled input initialized `undefined` | React warning |
 
-### 📝 Architecture/Style
+## Architecture and style
 
-| Issue | Recommendation |
-|-------|----------------|
-| Component > 300 lines | Split into smaller components |
-| Prop drilling > 2-3 levels | Use composition or context |
-| State far from usage | Colocate state |
-| Custom hooks without `use` prefix | Follow naming convention |
+- Component over 300 lines: split.
+- Prop drilling past 2-3 levels: composition or context.
+- State far from its use: colocate.
+- Custom hooks without a `use` prefix.
 
-## Quick Detection Patterns
+## Detection patterns
 
-### useEffect Abuse (Most Common Anti-Pattern)
+```tsx
+// useEffect for derived state: compute during render
+useEffect(() => setFullName(first + " " + last), [first, last]); // wrong
+const fullName = first + " " + last;                              // right
 
-```typescript
-// ❌ WRONG: Derived state in useEffect
-const [firstName, setFirstName] = useState('');
-const [fullName, setFullName] = useState('');
-useEffect(() => {
-  setFullName(firstName + ' ' + lastName);
-}, [firstName, lastName]);
+// Event logic in useEffect: move it to the handler
+useEffect(() => { if (product.isInCart) notify("Added!"); }, [product]); // wrong
+function handleAddToCart() { addToCart(product); notify("Added!"); }     // right
 
-// ✅ CORRECT: Compute during render
-const fullName = firstName + ' ' + lastName;
+// useFormStatus must live in a child of the <form>
+function SubmitButton() { const { pending } = useFormStatus(); return <button disabled={pending}>Send</button>; }
+
+// use() needs a stable promise: from props or state, never created in render
+const data = use(fetch("/api/data")); // wrong: new promise every render
+const data = use(dataPromise);        // right
+
+// Mutation: no re-render
+items.push(x); setItems(items);       // wrong
+setItems([...items, x]);              // right
+
+// TypeScript
+const data: any = response;           // unsafe any
+const App: React.FC<Props> = ...;     // prefer ({ prop }: Props) => ...
+const item = arr[10];                 // needs noUncheckedIndexedAccess
 ```
 
-```typescript
-// ❌ WRONG: Event logic in useEffect
-useEffect(() => {
-  if (product.isInCart) showNotification('Added!');
-}, [product]);
+## Workflow
 
-// ✅ CORRECT: Logic in event handler
-function handleAddToCart() {
-  addToCart(product);
-  showNotification('Added!');
-}
-```
+1. Scan for the critical patterns.
+2. Check React 19 API use: [react19-patterns.md](react19-patterns.md).
+3. State: colocated? Server state separate from client state?
+4. TypeScript safety: generics, discriminated unions, strict config.
+5. Maintainability: component size, hook design, folder structure.
 
-### React 19 Hook Mistakes
+Deeper detail: [antipatterns.md](antipatterns.md), [checklist.md](checklist.md).
 
-```typescript
-// ❌ WRONG: useFormStatus in form component (always returns false)
-function Form() {
-  const { pending } = useFormStatus();
-  return <form action={submit}><button disabled={pending}>Send</button></form>;
-}
+## State management
 
-// ✅ CORRECT: useFormStatus in child component
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return <button type="submit" disabled={pending}>Send</button>;
-}
-function Form() {
-  return <form action={submit}><SubmitButton /></form>;
-}
-```
+| Data | Solution |
+| --- | --- |
+| Server/async | TanStack Query. Never copy it to local state. |
+| Simple global UI | Zustand |
+| Fine-grained derived | Jotai |
+| Component-local | `useState`/`useReducer` |
+| Form | React 19 `useActionState` |
 
-```typescript
-// ❌ WRONG: Promise created in render (infinite loop)
-function Component() {
-  const data = use(fetch('/api/data')); // New promise every render!
-}
-
-// ✅ CORRECT: Promise from props or state
-function Component({ dataPromise }: { dataPromise: Promise<Data> }) {
-  const data = use(dataPromise);
-}
-```
-
-### State Mutation Detection
-
-```typescript
-// ❌ WRONG: Mutations (no re-render)
-items.push(newItem);
-setItems(items);
-
-arr[i] = newValue;
-setArr(arr);
-
-// ✅ CORRECT: Immutable updates
-setItems([...items, newItem]);
-setArr(arr.map((x, idx) => idx === i ? newValue : x));
-```
-
-### TypeScript Red Flags
-
-```typescript
-// ❌ Red flags to catch
-const data: any = response;           // Unsafe any
-const items = arr[10];                // Missing undefined check
-const App: React.FC<Props> = () => {}; // Discouraged pattern
-
-// ✅ Preferred patterns
-const data: ResponseType = response;
-const items = arr[10]; // with noUncheckedIndexedAccess
-const App = ({ prop }: Props) => {};  // Explicit props
-```
-
-## Review Workflow
-
-1. **Scan for critical issues first** - Check for the patterns in "Critical (Block Merge)" section
-2. **Check React 19 usage** - See [react19-patterns.md](react19-patterns.md) for new API patterns
-3. **Evaluate state management** - Is state colocated? Server state vs client state separation?
-4. **Assess TypeScript safety** - Generic components, discriminated unions, strict config
-5. **Review for maintainability** - Component size, hook design, folder structure
-
-## Reference Documents
-
-For detailed patterns and examples:
-
-- **[react19-patterns.md](react19-patterns.md)** - React 19 new hooks (useActionState, useOptimistic, use), Server/Client Component boundaries
-- **[antipatterns.md](antipatterns.md)** - Comprehensive anti-pattern catalog with fixes
-- **[checklist.md](checklist.md)** - Full code review checklist for deeper reviews
-
-## State Management Quick Guide
-
-| Data Type | Solution |
-|-----------|----------|
-| Server/async data | TanStack Query (never copy to local state) |
-| Simple global UI state | Zustand (~1KB, no Provider) |
-| Fine-grained derived state | Jotai (~2.4KB) |
-| Component-local state | useState/useReducer |
-| Form state | React 19 useActionState |
-
-### TanStack Query Anti-Pattern
-
-```typescript
-// ❌ NEVER copy server data to local state
-const { data } = useQuery({ queryKey: ['todos'], queryFn: fetchTodos });
+```tsx
+// wrong: server data copied to local state
+const { data } = useQuery({ queryKey: ["todos"], queryFn: fetchTodos });
 const [todos, setTodos] = useState([]);
 useEffect(() => setTodos(data), [data]);
-
-// ✅ Query IS the source of truth
-const { data: todos } = useQuery({ queryKey: ['todos'], queryFn: fetchTodos });
+// right: the query is the source of truth
+const { data: todos } = useQuery({ queryKey: ["todos"], queryFn: fetchTodos });
 ```
 
-## TypeScript Config Recommendations
+## tsconfig
 
-```json
-{
-  "compilerOptions": {
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitReturns": true,
-    "exactOptionalPropertyTypes": true
-  }
-}
-```
+`strict`, `noImplicitReturns`, `exactOptionalPropertyTypes`, and `noUncheckedIndexedAccess` (catches `arr[i]` being undefined).
 
-`noUncheckedIndexedAccess` is critical - it catches `arr[i]` returning undefined.
-
-## Immediate Red Flags
-
-When reviewing, flag these immediately:
+## Flag immediately
 
 | Pattern | Problem | Fix |
-|---------|---------|-----|
-| `eslint-disable react-hooks/exhaustive-deps` | Hides stale closure bugs | Refactor logic |
-| Component defined inside component | Remounts every render | Move outside |
-| `useState(undefined)` for inputs | Uncontrolled warning | Use empty string |
-| `React.FC` with generics | Generic inference breaks | Use explicit props |
-| Barrel files (`index.ts`) in app code | Bundle bloat, circular deps | Direct imports |
+| --- | --- | --- |
+| `eslint-disable react-hooks/exhaustive-deps` | Hides stale closures | Refactor |
+| Component defined inside a component | Remounts every render | Move outside |
+| `useState(undefined)` for inputs | Uncontrolled warning | Use `""` |
+| `React.FC` with generics | Breaks inference | Explicit props |
+| Barrel files (`index.ts`) in app code | Bundle bloat, cycles | Direct imports |

@@ -1,6 +1,6 @@
-### Example: Natural Business Presentation (Fictional)
+# Example (fictional)
 
-This example demonstrates the desired conversational tone, pacing, and level of detail. Do not copy its wording or force its structure onto other scripts. Adapt the style to the source material and audience.
+Shows the tone and pacing. Don't copy its wording or force its structure.
 
 ```text
 Audience: Business

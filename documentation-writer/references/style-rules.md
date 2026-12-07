@@ -1,25 +1,23 @@
-# STYLE RULES
+# Style Rules
 
-Check every draft against the [simplify](../../simplify/SKILL.md) skill. The rules below add to it.
+Check every draft against the [simplify](../../simplify/SKILL.md) skill. These rules add to it.
 
-- **No em dashes (—).** Use periods, commas, or colons to break up sentences instead. This includes text already in a file you edit: before finishing, search the file for the character and replace every one.
-- **No passive voice** where active is possible.
-- **No parenthetical asides wrapped in em dashes.** Rewrite as a separate sentence or use commas.
-- **Spell out abbreviations on first use.** TTL (time to live), KB (kilobytes), p95 (95th percentile).
-- **Short column headers.** Table headers should be scannable at a glance. Avoid headers longer than 4 words.
+- **No em dashes (—).** Use periods, commas or colons, including in text already in a file you edit. Before finishing, search the file for the character and replace each one.
+- **Active voice** where possible. No parenthetical asides: use a separate sentence or commas.
+- **Spell out abbreviations on first use:** TTL (time to live), p95 (95th percentile).
+- **Short column headers**, at most 4 words.
 
 ## Vary the rhythm
 
-A doc can follow every rule and still read machine-written: every sentence clipped, no view anywhere, nothing specific.
+A doc can follow every rule and still read machine-written.
 
-- Mix sentence lengths on purpose. Short sentences land a point. Longer ones carry a fact with its condition or consequence.
-- Split a sentence that carries two thoughts. Keep a long sentence that carries one.
-- Have a view where the mode allows it. Explanation weighs trade-offs, so say what you make of them. Reference stays dry.
-- Be specific over sterile. Not "schema changes can cause issues" but "a column rename fails the build".
-- Cut every word that does no work, and use the short everyday word: "use", not "utilize".
-- Write the real symbol, file, flag, or command name, not a description of it.
+- Mix lengths. Short sentences land a point, longer ones carry a fact with its condition. Split a sentence with two thoughts.
+- Have a view where the mode allows (explanation weighs trade-offs). Reference stays dry.
+- Be specific: not "schema changes can cause issues" but "a column rename fails the build".
+- Cut words that do no work. Use the short word ("use", not "utilize").
+- Write the real symbol, file, flag or command name.
 
-## Worked example
+## Example
 
 Before:
 

@@ -1,47 +1,32 @@
 # Demo Script Skill
 
-Write a short script you can say out loud to explain what was built, show it working, and say why it matters to the business. The focus is the "why it matters", not a feature tour.
+Writes a short script you can say out loud: what was built, a look at it, and why it matters to the business.
 
-## How to Use
-
-In your agent chat, say something like:
+## Use
 
 ```
 write a demo script for the saved-search feature
-```
-
-```
 sprint demo script for the export feature, audience is product managers
-```
-
-```
 explain this PR to stakeholders
 ```
 
-## What Happens
+## What happens
 
-1. **Discover.** The skill reads the docs, repo, PR, ticket and notes. Merged code is the source of truth if the ticket and the code disagree.
-2. **Ask.** It asks up to four short questions, only for what the documents can't tell it: the audience, the links to show on screen, who you consulted and why you chose this approach, where things stand and what the next demo covers, and any number in the docs that is out of date.
-3. **Find the business reason.** It picks the one or two outcomes that are true for this change.
-4. **Write.** It writes one continuous spoken script: a greeting, how it worked before, what was asked or built, what you found, a stage direction with a link to show it, where things stand, and a close that invites questions.
-5. **Check.** It reads the script back for awkward phrasing and cuts what adds nothing.
+1. Reads the docs, repo, PR, ticket and notes. Merged code wins over the ticket.
+2. Asks up to four short questions, only for what the documents can't say: audience, links to show, who you consulted and why, where it stands and the next demo, and any out-of-date number.
+3. Picks the one or two business outcomes that are true for this change.
+4. Writes one spoken script, with a bracketed stage direction and link where you show it.
+5. Reads it back and cuts what adds nothing.
 
 ## Rules
 
-- No invented numbers. If a metric is missing, it describes the benefit in plain terms or asks for the real figure.
-- No assumed audience. Technical depth and business emphasis follow who is listening.
-- No assumed "before". If it can't tell how things worked previously, it asks.
+- No invented numbers, audience or "before". It asks instead.
 - Spoken style: short sentences, plain words, no em dashes, no stock presentation phrases.
 
 ## Output
 
-One Markdown file with an Audience line, a Read line (minutes) and the script. The script has no headings or labels, only square-bracket stage directions with links. The chat reply notes anything it could not check.
+One Markdown file: an Audience line, a Read line (minutes) and the script, with no headings. The chat reply notes anything it couldn't check.
 
-## Layout
+## Files
 
-| Path                        | Purpose                                                        |
-| --------------------------- | -------------------------------------------------------------- |
-| `SKILL.md`                  | Guardrails, steps and output the agent follows                 |
-| `references/discovery.md`   | What to read and establish, and how to find the business reason |
-| `references/rules.md`       | Script structure, spoken style and pre-delivery checks         |
-| `references/example.md`     | A short fictional script showing the tone                      |
+`SKILL.md` (guardrails, steps), `references/discovery.md`, `references/rules.md` (structure, style, checks), `references/example.md` (fictional script).

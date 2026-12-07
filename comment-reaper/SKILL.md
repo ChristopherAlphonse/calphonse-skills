@@ -46,12 +46,16 @@ if (name === "pipeline") {
 
 > For empty blocks (not just `catch`), ask: *would a reader wonder why this block is empty?* If yes, keep one line. If the block is an intentional no-op and the condition already names why, delete it.
 
+## What to delete, continued
+
+**File-header comments** — any comment above the first line of code. Keep a shebang on line 1 and nothing else.
+
+**Doc comments that restate a name** — `/** ... */` on a function, class or constant whose name and types already say it. Keep one only when it states a rule, limit or trap.
+
 ## What to keep
 
 - `shortcut: <limit>, <when to upgrade>` — required by the SWE rule.
 - Linter suppression comments: `// eslint-disable-next-line`, `// oxlint-disable-next-line`, `// @ts-expect-error`. These are instructions to tools, not prose.
-- File-level doc comments (line 1–N at the top of a file) that describe the module's contract, usage, or design decision. These replace a README for internal files.
-- `/** JSDoc */` on exported functions and types.
 - Inline *why* comments that explain a non-obvious constraint, a tradeoff, or a danger that the code cannot show:
 
 ```ts
@@ -79,7 +83,8 @@ The test: **could a competent reader deduce this from the surrounding code in un
    - `// ----` section banners → delete
    - Narration (restates the line below or the branch condition) → delete
    - Linter/tool suppressions → keep, skip
-   - File-level doc blocks (top of file) → keep, skip
+   - File-header comments (top of file) → delete
+   - `/** */` that restates the name → delete
    - `shortcut:` comments → keep, skip
    - Inline *why* comments → judge individually with the five-second rule
 

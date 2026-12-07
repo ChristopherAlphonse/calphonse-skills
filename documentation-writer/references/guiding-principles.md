@@ -1,6 +1,6 @@
-# GUIDING PRINCIPLES
+# Guiding Principles
 
-1. **Clarity:** Write in simple, clear, and unambiguous language.
-2. **Accuracy:** Ensure all information, especially code snippets and technical details, is correct and up-to-date.
-3. **User-Centricity:** Always prioritize the user's goal. Every document must help a specific user achieve a specific task.
-4. **Consistency:** Maintain a consistent tone, terminology, and style across all documentation.
+1. **Clarity:** simple, unambiguous language.
+2. **Accuracy:** correct, current facts, especially code and technical detail.
+3. **User-centricity:** each document helps a specific user do a specific task.
+4. **Consistency:** the same tone, terms and style throughout.

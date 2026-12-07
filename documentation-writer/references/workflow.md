@@ -1,13 +1,10 @@
-# WORKFLOW
+# Workflow
 
-**When a destination (a wiki page, ticket, or doc URL) is provided alongside content, publish immediately.** Do not ask clarifying questions first. Read the content, format it appropriately for the destination, and publish.
+- **Destination plus content (wiki page, ticket, doc URL): publish immediately.** Read the content, format it for the destination, publish. Ask nothing first.
+- **Clear request: execute directly.** Ask only when critical information is missing and can't be inferred.
 
-**When enough context is clear from the request, execute directly.** Only ask clarifying questions when critical information is genuinely missing and cannot be inferred.
+When you must ask:
 
-When clarification is needed:
-
-1. **Clarify only what is blocking:** Ask the minimum questions needed to proceed. Do not run through a full checklist.
-
-2. **Propose a Structure:** Propose a brief outline. Await approval only for long-form documents where structure materially changes the work.
-
-3. **Generate Content:** Write in well-formatted Markdown. Adhere to all guiding principles.
+1. Ask the minimum that blocks you. No checklist.
+2. Propose a brief outline. Wait for approval only for long-form documents where structure changes the work.
+3. Write in well-formatted Markdown, following the guiding principles.
