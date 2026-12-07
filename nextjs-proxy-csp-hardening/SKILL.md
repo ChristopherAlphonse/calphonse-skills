@@ -1,12 +1,6 @@
 ---
 name: nextjs-proxy-csp-hardening
-description: >
-  Build and review secure Next.js proxy.ts files that apply Content Security
-  Policy, nonce-based script protection, and browser security headers. Use when
-  adding CSP to a Next.js App Router project, migrating from middleware.ts to
-  proxy.ts, or hardening an application against XSS, clickjacking, script
-  injection, form hijacking, and unsafe browser capabilities. Also holds CSP bypass
-  techniques (nonce leakage, trusted-endpoint abuse, exfiltration) for authorized policy testing.
+description: "Build and review Next.js proxy.ts with CSP, nonces and security headers. Use for adding CSP, migrating from middleware.ts, or XSS hardening."
 ---
 
 # SKILL: Next.js Proxy CSP Hardening

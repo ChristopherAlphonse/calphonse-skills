@@ -1,6 +1,6 @@
 ---
 name: lets-talk-about-it
-description: One-pass interrogation and coding guardrails. Stress-test plans, designs, code changes or domain terms against local code/docs, and hand off a settled feature as a copy-ready prompt with a sub-agent model roster. Use to explore, narrow, summarize or hand off without implementing.
+description: "Stress-test plans against local code and docs, or hand off a settled feature as a prompt."
 ---
 
 # Lets Talk About It

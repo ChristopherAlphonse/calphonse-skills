@@ -1,6 +1,6 @@
 ---
 name: prd-mode
-description: Help users transform abstract ideas into actionable project specs that align engineering and design teams on the problem and success metrics. Also converts a finished PRD into a structured, checkable implementation task list. Use for writing or reviewing a PRD, and for "generate tasks from this PRD".
+description: "Write or review a PRD, or turn one into a task list. Use for \"generate tasks from this PRD\"."
 ---
 
 # Writing Product Requirement Documents

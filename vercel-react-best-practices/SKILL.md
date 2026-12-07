@@ -1,6 +1,6 @@
 ---
 name: vercel-react-best-practices
-description: React and Next.js performance rules from Vercel Engineering, plus general frontend patterns (component composition, custom hooks, state, forms, error boundaries, animation, accessibility). Use when writing, reviewing, or refactoring React/Next.js code. Triggers on React components, Next.js pages, data fetching, bundle optimization, performance work, forms, or UI state.
+description: "React and Next.js performance and frontend patterns from Vercel. Use when writing, reviewing or refactoring React code."
 license: MIT
 metadata:
   author: vercel

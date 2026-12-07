@@ -1,10 +1,6 @@
 ---
 name: swe
-description: >
-  dev mode: the smallest change that fully solves the task, and a
-  reply a busy human understands in one read. Use for any coding task, and
-  when the user says "be lazy", "simplest solution", "yagni", or complains
-  about over-engineering or bloat. Also lists the shortcut debt on request.
+description: "Smallest complete code change, plain reply. Use for any coding task and \"be lazy\", \"yagni\", over-engineering complaints."
 ---
 
 # SWE

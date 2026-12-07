@@ -1,7 +1,6 @@
 ---
 name: isometric-figures
-description: >
-  Build an animated isometric SVG figure that explains a technical idea as one real physical machine (a gantry, a lock, a rack of drawers, a test rig), with solid shaded parts, correct painter's order, a framed card, a live readout, and motion that autoplays and is driven by the real model. Use for an explainer figure, an animated or isometric diagram, or a "show how X works" illustration for docs, a blog post or a landing page.
+description: "Build an animated isometric SVG that explains a technical idea as one physical machine. Use for explainer figures and \"show how X works\" illustrations."
 ---
 
 # Isometric figures

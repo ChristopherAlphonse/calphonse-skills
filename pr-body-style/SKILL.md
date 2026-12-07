@@ -1,13 +1,6 @@
 ---
 name: pr-body-style
-description: >
-  Draft, rewrite, or audit pull request bodies in the user's preferred style, then
-  push the branch and create or update the PR/MR on GitHub (gh) or GitLab (glab).
-  Covers Conventional Commits titles, a templated body, optional ticket links, local
-  verification, and a CI checks reference across ecosystems including Terraform.
-  Use when an agent writes, rewrites, reviews, or creates a PR/MR, especially when
-  the user asks whether the body is accurate, too technical, too long,
-  business-focused, or ready for reviewers.
+description: "Draft, rewrite or audit PR/MR bodies in the user's style, then push and create or update the PR/MR (gh, glab)."
 ---
 
 # PR Body Style

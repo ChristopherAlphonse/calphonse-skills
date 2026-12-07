@@ -1,6 +1,6 @@
 ---
 name: spike
-description: "Run throwaway experiments, sized in story points, to answer a feasibility question before committing to a real build, or run an autoresearch loop that optimizes a measurable metric by keeping wins and reverting regressions. Use when the user says 'spike this', 'is this even possible?', 'let me try X', 'quick prototype', 'proof of concept', 'compare A vs B', 'before I commit to Y', 'what should I spike next?', 'optimize this metric', 'make this faster/smaller', or 'run autoresearch'. Not for questions answerable by reading docs or code, and not for production implementation."
+description: "Run throwaway experiments to answer a feasibility question, or an autoresearch loop to optimize a metric. Use for \"spike this\", \"is this possible?\", \"proof of concept\", \"compare A vs B\", \"optimize this metric\"."
 ---
 
 # Spike

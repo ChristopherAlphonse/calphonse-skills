@@ -1,12 +1,6 @@
 ---
 name: whats-going-on
-description: >
-  One-pass codebase intelligence sweep for onboarding. Use when onboarding to
-  a repo, asking "what's going on here?", summarizing an unfamiliar codebase
-  before a refactor, or wanting a tech-stack/architecture/conventions map.
-  Produces architecture.md, onboard.md (stack, conventions, concerns, core
-  use cases), and a plain-language simplify-onboarding.md.
-  DO NOT USE FOR: writing feature code, fixing bugs, or reviewing a diff.
+description: "One-pass codebase sweep for onboarding: stack, architecture, conventions. Use for \"what's going on here?\". Not for writing or reviewing code."
 ---
 
 # What's Going On

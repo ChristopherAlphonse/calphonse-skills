@@ -1,10 +1,6 @@
 ---
 name: pr-follow-up
-description: >
-  Follow up on an existing PR or MR by rebasing on the base branch, addressing
-  reviewer comments, fixing CI issues, and pushing updates with GitHub (gh) or
-  GitLab (glab). Use when the user provides a PR/MR URL or number and wants to get
-  it ready for merge.
+description: "Get a PR/MR ready to merge: rebase, address comments, fix CI. Use with a PR/MR URL or number."
 ---
 
 # PR Follow Up

@@ -1,12 +1,6 @@
 ---
 name: code-review-frontend
-description: |
-  Multi-agent PR review orchestrator. Discovers codebase quality standards first (lint, format, build,
-  CI), then spawns specialized agents in parallel to surface real issues in the git diff.
-  Agents report findings only: no fixes. Every finding is VERIFIED or tagged [ASSUMPTION].
-  Includes a TypeScript + React 19 reviewer (anti-patterns, state management, type safety, useEffect abuse).
-  Use when the PR or diff changes TypeScript, JavaScript, or React code. For other languages, use
-  that stack's skill (python, dotnet, aws) with review-blind-spots and test-review.
+description: "Multi-agent review of a TypeScript, JavaScript or React diff. Findings only, each VERIFIED or [ASSUMPTION]. For other stacks, use that stack's skill."
 ---
 
 # Multi-Agent Pre-Landing PR Review

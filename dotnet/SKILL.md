@@ -1,11 +1,6 @@
 ---
 name: dotnet
-description: >-
-  Index and router for C#/.NET work. Use for ASP.NET Core Web API work (adding or changing
-  controller or minimal API endpoints, OpenAPI/Swagger, DTOs, error handling middleware, .http
-  files) and for design pattern reviews of C#/.NET code (Command, Factory, Repository, Provider,
-  DI, SOLID). Picks the one sub-skill that fits and loads it on demand; nothing under this
-  directory is read until a task needs it.
+description: "Router for C#/.NET: ASP.NET Core Web API work and design pattern reviews. Loads the matching sub-skill."
 ---
 
 # .NET

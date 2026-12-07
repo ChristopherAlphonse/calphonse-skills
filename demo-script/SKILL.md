@@ -1,6 +1,6 @@
 ---
 name: demo-script
-description: "Write a short, natural, spoken demo script for a product or feature that explains what changed, shows it working, and ties it to business value. Use for demo scripts, sprint demos, feature walkthroughs, show-and-tell, or explaining a change to stakeholders."
+description: "Write a spoken demo script tied to business value. Use for sprint demos and walkthroughs."
 ---
 
 # Demo Script

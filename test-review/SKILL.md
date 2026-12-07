@@ -1,6 +1,6 @@
 ---
 name: test-review
-description: Judge whether a diff is adequately tested, for code review. Runs focused sub-agents one after another (regression, behavior and edge cases, concurrency and race conditions, mutation) and reports findings with proof. Reads and runs, never edits the repo. Use for "review the tests", "are these tests good", "is this tested enough", "mutation test this", "test review", or as the test pass of a PR review.
+description: "Judge whether a diff is adequately tested (regression, edge cases, concurrency, mutation). Use for \"review the tests\", \"is this tested enough\", \"mutation test this\"."
 ---
 
 # Test Review

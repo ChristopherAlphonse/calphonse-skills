@@ -1,6 +1,6 @@
 ---
 name: typescript-strict-style
-description: Enforces a strict TS/JS coding discipline prioritized as safety, performance, and developer experience. Use when writing/reviewing TS/JS for assertion discipline, exhaustive error handling, function-size and naming conventions, batching/performance design, or dependency minimalism.
+description: "Strict TS/JS discipline: assertions, exhaustive errors, small functions, minimal dependencies."
 ---
 
 # TypeScript Strict Style

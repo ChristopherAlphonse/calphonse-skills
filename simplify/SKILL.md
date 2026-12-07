@@ -1,6 +1,6 @@
 ---
 name: simplify
-description: Restate the last message in plain human language, with no jargon, teach while working (explain choices and alternatives, surface codebase patterns, add short insight callouts around code changes), or answer tersely. Use when the user says they don't follow, or asks to "simplify", "ELI5", "say that plainly", "in plain English", or "what does that mean"; for teaching, when they ask to "explain as you go", "teach me", "why did you do it that way", or want an explanatory mode; for short replies, when they ask to "be brief", "terse", or "less tokens".
+description: "Restate in plain language, teach while working, or answer tersely. Use for \"simplify\", \"ELI5\", \"explain as you go\", \"teach me\", \"be brief\", \"terse\"."
 ---
 
 Restate your last message for someone who doesn't know this codebase or its vocabulary.

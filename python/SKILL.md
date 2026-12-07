@@ -1,13 +1,6 @@
 ---
 name: python
-description: >-
-  Index and router for Python work. Use for any Python task: asyncio and concurrency, background
-  jobs and task queues, code style and linting, configuration and settings, design patterns,
-  error handling, observability (logging, metrics, tracing), packaging and publishing, profiling
-  and performance, project structure, retries and timeouts, resource management, pytest, type
-  hints and mypy/pyright, the uv package manager, and an anti-pattern review checklist. Picks the
-  one sub-skill that fits and loads it on demand; nothing under this directory is read until a
-  task needs it.
+description: "Router for any Python task (asyncio, pytest, typing, packaging, uv, performance). Loads the matching sub-skill."
 ---
 
 # Python

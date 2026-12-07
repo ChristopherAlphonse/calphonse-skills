@@ -1,6 +1,6 @@
 ---
 name: performance-review-humanizer
-description: Rewrite first-person performance reviews and self-assessments to sound natural, warm, and genuinely human. Preserve every fact, accomplishment, metric, and critical feedback while improving voice, flow, and clarity. Avoid corporate jargon, AI-sounding language, exaggeration, and generic reflections. Can use a sample write-up as a style reference without copying it.
+description: "Rewrite first-person performance reviews to sound natural and human, keeping every fact and metric."
 ---
 
 Rewrite the user's own write-up in a warmer, reflective voice. Change the voice and the structure. Never change the facts.

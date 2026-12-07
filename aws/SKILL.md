@@ -1,12 +1,6 @@
 ---
 name: aws
-description: >-
-  Index and router for AWS work. Use for any AWS task (services, CLI/SDK, infrastructure as code,
-  IAM, networking, storage, databases, compute, containers, serverless, messaging, analytics,
-  resilience, CI/CD, security, observability, billing and cost estimates, Bedrock/SageMaker,
-  Cognito auth, hosting a web app, Well-Architected reviews, getting AWS credentials, migrating an
-  app to AWS). Picks the one skill that fits from the upstream AWS agent toolkit and loads it on
-  demand; nothing under this directory is read until a task needs it.
+description: "Router for any AWS task (services, CLI/SDK, IaC, IAM, cost, Bedrock, hosting, migration). Loads the one matching AWS skill on demand."
 ---
 
 # AWS

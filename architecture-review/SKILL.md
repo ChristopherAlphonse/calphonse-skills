@@ -1,7 +1,6 @@
 ---
 name: architecture-review
-description: >-
-  Read-only architecture and distributed-systems review: finds needless complexity, bottlenecks, reliability risks and cost savings, and recommends the simplest, cheapest design the evidence supports. Findings are marked VERIFIED, [ASSUMPTION] or [NEEDS MEASUREMENT]. Use when: "review architecture", "distributed systems audit", "simplify my architecture", "make this scalable", "reduce infrastructure costs", "find bottlenecks", "/architecture-review"
+description: "Read-only architecture, scalability and cost review. Use for \"review architecture\", \"find bottlenecks\", \"reduce infrastructure costs\"."
 ---
 
 # Architecture, Distributed Systems, and Cost Audit

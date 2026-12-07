@@ -1,11 +1,6 @@
 ---
 name: prove-it-works
-description: >
-  Use after finishing a task and before saying it is done. Checks the real
-  result (run the feature, read the actual value, look at the actual
-  changes) instead of trusting a stand-in such as a status report, a
-  cached copy, or "it compiles." Finishes by writing a UAT document so the
-  user can confirm the solution works for themselves.
+description: "Use after finishing a task, before saying it is done: check the real result and write a UAT document."
 ---
 
 # Prove It Works

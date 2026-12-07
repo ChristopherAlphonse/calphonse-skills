@@ -1,6 +1,6 @@
 ---
 name: reconcile-reviews
-description: Merge several review documents of the same PR/MR (from different skills, agents, or people) into one ranked fix list with file and line numbers, then optionally post it to the MR as inline comments. Use when the user has multiple review outputs and asks which claims are most concerning, where they agree or differ, what actually needs fixing and on which line, or to comment the findings on the MR. Not for producing a first review of a diff.
+description: "Merge several reviews of one PR/MR into a ranked fix list with file and line, optionally posted as inline comments. Not for a first review."
 ---
 
 # Reconcile reviews

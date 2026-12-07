@@ -1,6 +1,6 @@
 ---
 name: documentation-writer
-description: "Write or restructure software documentation with the Diátaxis framework (tutorials, how-to guides, reference, explanation) and product copy principles. Use when drafting, reviewing, or reorganizing docs, READMEs, guides, or UI and customer-facing copy."
+description: "Write docs, READMEs and UI copy using the Diátaxis framework."
 ---
 
 # Diátaxis Documentation Expert

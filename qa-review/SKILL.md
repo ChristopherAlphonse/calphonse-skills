@@ -1,6 +1,6 @@
 ---
 name: qa-review
-description: "Run an extremely strict maintainability review of the author's own changes: abstraction quality, giant files, and spaghetti-condition growth. Use for a deep code quality audit, a strict QA review, or a harsh maintainability review of a diff or PR. Never reviews code the author did not touch."
+description: "Strict maintainability review of your own diff or PR (abstractions, giant files, conditions)."
 disable-model-invocation: true
 ---
 

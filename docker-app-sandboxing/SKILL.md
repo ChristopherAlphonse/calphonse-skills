@@ -1,6 +1,6 @@
 ---
 name: docker-app-sandboxing
-description: Safely create, configure, run, inspect, and maintain isolated Docker Sandbox environments for application development, testing, builds, and AI coding agents. Use when an agent needs to work on an app or repository without directly exposing the host machine, credentials, unrelated files, or production services.
+description: "Run app work and AI agents in isolated Docker Sandboxes, away from host files and credentials."
 ---
 
 # Docker App Sandboxing
