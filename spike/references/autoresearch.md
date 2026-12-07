@@ -1,19 +1,16 @@
 # Optimization spikes (autoresearch)
 
-Read this only when the question is "make this metric better" — a measurable target like training loss, test runtime, bundle size, build time, or p95 latency. The feasibility loop in `SKILL.md` is for "can we do X?" and does not apply here.
+Read only when the question is "make this metric better": a measurable target such as training loss, test runtime, bundle size, build time or p95 latency. The feasibility loop in `SKILL.md` doesn't apply here.
 
-An optimization spike is still a spike. The deliverable is a verdict backed by output you actually saw. `evidence.md` overrides this file: paste real metric output, label single runs, and say what you did not test. The difference is that we run many small experiments and keep only the ones that measurably help.
+It is still a spike: the deliverable is a verdict backed by output you saw, and `evidence.md` overrides this file. The difference is that we run many small experiments and keep only the ones that measurably help.
 
-The helper commands below use `scripts/autoresearch_helper.py` in this skill folder. Set `HELPER` to its path once when you start so the commands stay short. It uses only the Python standard library.
+The commands use `scripts/autoresearch_helper.py` (Python standard library only). Set `HELPER` to its path once at the start.
 
-## Safety gate (before any command)
+## Safety gate
 
-This loop edits git state, runs a command we did not write, and commits data. In a company with real repositories and real secrets, treat those as privileged. Do all seven checks at setup, and re-check the worktree guard before any revert or branch operation. If any check fails, stop and tell the user which one failed.
+This loop edits git state, runs a command we didn't write, and commits data. Do all seven checks at setup, and re-check the worktree guard before any revert or branch operation. If any fails, stop and say which.
 
-1. **Use a disposable worktree, never the main checkout.** The revert step discards changes. It must never touch a checkout someone else is using.
-
-   Create it from the agreed base branch with `git worktree add <path> <base-branch>`, then work inside it. Step 3 builds the session branch name once you are there.
-
+1. **Disposable worktree, never the main checkout.** Revert discards changes. Create it from the agreed base with `git worktree add <path> <base-branch>` and work inside it.
    ```bash
    git_dir=$(cd "$(git rev-parse --git-dir)" && pwd -P)
    common_dir=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)
@@ -22,27 +19,20 @@ This loop edits git state, runs a command we did not write, and commits data. In
      exit 1
    fi
    ```
-
-2. **Start clean.** A dirty tree means work that is not ours; abort rather than risk it.
-
+2. **Start clean.** A dirty tree holds work that isn't ours.
    ```bash
-   [ -z "$(git status --porcelain)" ] || { echo "Working tree is dirty — stop." >&2; exit 1; }
+   [ -z "$(git status --porcelain)" ] || { echo "Working tree is dirty. Stop." >&2; exit 1; }
    umask 077
    ```
-
-3. **Sanitize every name that comes from the user.** Goals and group names become branch names, and `<file1>` becomes a git pathspec. Only allow `[a-z0-9._-]`, cap the length, and never let a value start with `-` or `.`.
-
+3. **Sanitize every user-supplied name.** Goals and group names become branch names, and `<file1>` becomes a git pathspec. Allow only `[a-z0-9._-]`, cap the length, never start with `-` or `.`.
    ```bash
    SLUG=$(printf '%s' "$GOAL" | tr '[:upper:]' '[:lower:]' \
      | sed -E 's/[^a-z0-9._-]+/-/g; s/^[.-]+//; s/-+$//' | cut -c1-40)
-   [ -n "$SLUG" ] || { echo "Empty branch slug — stop." >&2; exit 1; }
+   [ -n "$SLUG" ] || { echo "Empty branch slug. Stop." >&2; exit 1; }
    SESSION_BRANCH="autoresearch/${SLUG}-$(date +%Y%m%d)"
    ```
-
-   Pathspecs must be relative and appear verbatim in the agreed Files in Scope list. Reject anything containing `..` or starting with `/`.
-
-4. **Strip ambient credentials from the benchmark.** The command may be third-party code. Do not hand it the machine's cloud or identity credentials.
-
+   Pathspecs must be relative, appear verbatim in the agreed Files in Scope list, and contain no `..` or leading `/`.
+4. **Strip ambient credentials from the benchmark.** It may be third-party code.
    ```bash
    env -u AWS_PROFILE -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN \
        -u GOOGLE_APPLICATION_CREDENTIALS -u AZURE_CLIENT_ID -u AZURE_CLIENT_SECRET \
@@ -50,202 +40,119 @@ This loop edits git state, runs a command we did not write, and commits data. In
        -u OPENAI_API_KEY -u ANTHROPIC_API_KEY \
        timeout 600 bash autoresearch.sh
    ```
-
-   On macOS, `timeout` is `gtimeout` from coreutils; use that if plain `timeout` is missing. Never drop the `env -u` credential scrubbing just because the timeout binary is unavailable.
-
-   Keep `DOCKER_HOST` only when the target is a local emulator such as Floci. AWS work still follows `aws-floci.md`: dummy credentials, local endpoint, never real AWS. If the command needs a real secret to run, do not run it — report that part INCONCLUSIVE.
-
-5. **Keep secrets and real data out of evidence.** Paste only the metric lines and a short, sanitized note. Never put tokens, customer data, connection strings or credential files into `autoresearch.jsonl`, the ASI, `autoresearch.md`, commit messages or the spike README. Use synthetic or redacted fixtures. If a run prints a secret, treat the run as `crash`, do not log the raw output, and tell the user what leaked.
-
-6. **Scan before every keep commit.** Use the repo's staged secret scanner (`gitleaks protect --staged`, `trufflehog filesystem`, or the CI equivalent). If the repo has no scanner configured, stop and ask before committing the log; do not assume it is safe.
-
-7. **Stage explicit paths only.** Never `git add -A` in this loop — the benchmark may have downloaded artifacts or written files we do not own.
-
+   On macOS use `gtimeout` if `timeout` is missing, and never drop the `env -u` scrubbing for that reason. Keep `DOCKER_HOST` only for a local emulator such as Floci, and follow `aws-floci.md` for AWS. If the command needs a real secret, don't run it: report that part INCONCLUSIVE.
+5. **Keep secrets and real data out of evidence.** Paste only metric lines and a short sanitized note. Never put tokens, customer data, connection strings or credential files into the log, ASI, `autoresearch.md`, commit messages or README. Use synthetic or redacted fixtures. If a run prints a secret, treat it as `crash`, don't log the raw output, and tell the user what leaked.
+6. **Scan before every keep commit** with the repo's staged secret scanner (`gitleaks protect --staged`, `trufflehog filesystem`, or the CI equivalent). If none is configured, stop and ask before committing the log.
+7. **Stage explicit paths only.** Never `git add -A`: the benchmark may have written files we don't own.
    ```bash
    git add -- autoresearch.md autoresearch.sh autoresearch.checks.sh \
      autoresearch.jsonl autoresearch.ideas.md <files in scope>
    ```
+   Don't push experiment branches to a shared remote. Publishing the clean branches needs the user's say-so.
 
-   Do not push experiment branches to a shared remote. Finalization creates local clean branches, and publishing those needs the user's say-so.
+Use it when we can name one primary metric, run a command that prints it, and change a bounded set of files. Not when the answer is in the docs, we can't measure the change (give a normal verdict), or it's production work.
 
-## Is this the right mode?
+## What do we need first?
 
-Use it when we can name one primary metric, run a command that prints it, and change a bounded set of files.
+Ask, or infer and write down: Goal (e.g. "reduce test runtime"), command (e.g. `pnpm build && du -sb dist`), primary metric (name, unit, direction), files in scope (the only files we may change), constraints (tests must pass, no new dependencies), and termination (fixed count, time budget, target value, or until interrupted).
 
-Do not use it when:
+The termination condition replaces the per-spike estimate check. Once agreed, never ask "should I continue?". If none was agreed, run until interrupted and keep the state files current.
 
-- The answer is in the docs or the code. Research it and answer.
-- We cannot measure the change. A spike with no metric gets a normal verdict, not a loop.
-- It is production work. This branch is throwaway; finalization creates clean branches.
+## Where does state live?
 
-## What do we need before we start?
-
-Ask, or infer from the request and write down the answer:
-
-| Item | Example |
-|------|---------|
-| Goal | "minimize val_bpb", "reduce test runtime" |
-| Command | `uv run train.py`, `pnpm test`, `pnpm build && du -sb dist` |
-| Primary metric | name, unit, direction (`val_bpb`, unitless, lower is better) |
-| Files in scope | the only files we may change |
-| Constraints | tests must pass, no new dependencies, and so on |
-| Termination | fixed count, time budget, target value, or run until interrupted |
-
-The termination condition replaces the per-spike estimate check. Once we agree on it, do not ask "should I continue?" mid-loop. If a condition was not agreed, use "run until interrupted" and keep the state files current so we can stop cleanly.
-
-If the user's setup has a mission or planning system, use it to track milestones for the longer loop. Otherwise just run the loop here.
-
-## Where does the state live?
-
-Create a throwaway branch, and put the state files inside the spike's own directory (`spikes/NNN-name/`), so a fresh session can pick up exactly where we left off:
+On a throwaway branch, with the state files inside the spike's own directory (`spikes/NNN-name/`), so a fresh session can resume:
 
 ```bash
-# SESSION_BRANCH was built from a sanitized slug in the safety gate.
 git switch "$SESSION_BRANCH" 2>/dev/null || git switch -c "$SESSION_BRANCH"
 ```
 
-Read the source files in scope thoroughly before writing anything. We cannot generate good hypotheses about code we have not understood.
-
-Keep these files:
+Read the in-scope source thoroughly first.
 
 | File | Purpose |
-|------|---------|
-| `autoresearch.md` | Living research document: objective, metrics, scope, what has been tried |
+| --- | --- |
+| `autoresearch.md` | Living document: objective, metrics, scope, what's been tried |
 | `autoresearch.sh` | Benchmark that prints `METRIC name=value` lines |
-| `autoresearch.checks.sh` | Optional correctness checks, only when constraints require them |
+| `autoresearch.checks.sh` | Optional correctness checks, only when constraints need them |
 | `autoresearch.jsonl` | Append-only experiment log |
-| `autoresearch.ideas.md` | Backlog of promising ideas we have not tried yet |
+| `autoresearch.ideas.md` | Backlog of untried ideas |
 
-## What goes in autoresearch.md?
+## autoresearch.md
 
-A fresh agent with no memory should be able to read this file and run the loop. Spend real effort on it.
+A fresh agent with no memory must be able to read it and run the loop. Sections: Objective (what we optimize, on what workload), Metrics (primary with unit and direction, secondary as tradeoff monitors), How to Run (`bash autoresearch.sh` prints `METRIC name=value` lines), Files in Scope (each with what it does), Off Limits, Constraints, Termination, and What's Been Tried (wins, dead ends, insights, so we don't repeat a failed approach).
 
-```markdown
-# Autoresearch: <goal>
+## autoresearch.sh
 
-## Objective
-What we are optimizing and the workload we measure it on.
-
-## Metrics
-- **Primary**: <name> (<unit>, lower/higher is better) — the target
-- **Secondary**: <name>, <name> — independent tradeoff monitors
-
-## How to Run
-`bash autoresearch.sh` — prints `METRIC name=value` lines.
-
-## Files in Scope
-Every file we may modify, with a note on what it does.
-
-## Off Limits
-What must not be touched.
-
-## Constraints
-Hard rules: tests must pass, no new dependencies, and so on.
-
-## Termination
-Experiment count, time budget, target metric, or run until interrupted.
-
-## What's Been Tried
-Update as experiments accumulate. Note wins, dead ends, and architectural
-insights so we do not repeat a failed approach.
-```
-
-## What does autoresearch.sh do?
-
-It pre-checks fast (catch syntax errors in under a second), runs the workload, and prints structured metric lines to stdout. Keep it quick. For a noisy benchmark under five seconds, run the workload several times and print the median. Slow workloads such as training or large builds do not need that.
+Pre-check fast (catch syntax errors in under a second), run the workload, print `METRIC` lines to stdout. For a noisy benchmark under five seconds, print the median of several runs. Slow workloads don't need that.
 
 ```bash
 #!/bin/bash
 set -euo pipefail
-
-python3 -c "import ast; ast.parse(open('train.py').read())" 2>&1 || { echo "SYNTAX ERROR"; exit 1; }
-
+python3 -c "import ast; ast.parse(open('train.py').read())" || { echo "SYNTAX ERROR"; exit 1; }
 output=$(uv run train.py 2>&1)
-val_bpb=$(echo "$output" | grep -oP 'val_bpb=\K[0-9.]+' | tail -1)
-echo "METRIC val_bpb=$val_bpb"
+echo "METRIC val_bpb=$(echo "$output" | grep -oP 'val_bpb=\K[0-9.]+' | tail -1)"
 ```
 
-Paste the full output of the benchmark into the spike README when we report results. The `METRIC` line is for parsing; it is not the evidence by itself.
+Paste the full benchmark output into the spike README: the `METRIC` line alone isn't evidence.
 
-## What about correctness checks?
+## autoresearch.checks.sh
 
-Only create `autoresearch.checks.sh` when the constraints demand it — for example "tests must pass" or "types must check". Keep it fast and use the repo's own commands.
+Only when constraints demand it ("tests must pass", "types must check"). Fast, using the repo's own commands (for example `pnpm test --run --reporter=dot` and `pnpm typecheck`). A failing check means the experiment didn't ship, even if the metric improved.
 
-```bash
-#!/bin/bash
-set -euo pipefail
-pnpm test --run --reporter=dot 2>&1 | tail -50
-pnpm typecheck 2>&1 | grep -i error || true
-```
-
-A failing check means the experiment did not ship, even if the primary metric improved.
-
-## How do we start?
+## Start
 
 Initialize the log and commit the state files before the first measurement:
 
 ```bash
 python3 "$HELPER" init --jsonl autoresearch.jsonl --name '<goal>' \
   --metric-name '<metric_name>' --direction <lower|higher>
-
 git add autoresearch.md autoresearch.sh autoresearch.jsonl
 git commit -m "autoresearch: initialize experiment session"
 ```
 
-Then run the baseline and log it as a keep. This is experiment #1 and every later comparison uses it:
+Then run the baseline and log it as a keep. It is experiment #1, and every later comparison uses it:
 
 ```bash
 bash autoresearch.sh
 python3 "$HELPER" log --jsonl autoresearch.jsonl \
-  --commit "$(git rev-parse --short=7 HEAD)" \
-  --metric <baseline_value> --status keep \
-  --description "baseline" \
-  --asi '{"hypothesis": "baseline measurement"}'
+  --commit "$(git rev-parse --short=7 HEAD)" --metric <baseline_value> --status keep \
+  --description "baseline" --asi '{"hypothesis": "baseline measurement"}'
 ```
 
-## How does one experiment go?
+## One experiment
 
-Loop until the termination condition, an interrupt, or exhausted context. Never ask "should I continue?" — the condition we agreed on is the answer.
+Loop until the termination condition, an interrupt, or exhausted context.
 
-1. **Choose.** Read `autoresearch.md`, especially "What's Been Tried", and `autoresearch.ideas.md` if it exists. Pick one hypothesis. Good ideas come from understanding the workload, not from random variation.
-2. **Change.** Edit only files in scope. One hypothesis per experiment.
-3. **Run.** Use the credential-scrubbed command from the safety gate (step 4), never a bare `bash autoresearch.sh`. Capture the full output locally, then parse the `METRIC` lines. If it crashes or times out, log `crash` and revert. If the checks script exists and the benchmark passed, run it the same way with `timeout 300`; on failure log `checks_failed` and revert. Never paste raw output that contains a secret into the log — see step 5.
-4. **Evaluate.** `python3 "$HELPER" evaluate --jsonl autoresearch.jsonl --metric <value> --direction <lower|higher>`. It prints the decision, confidence and delta.
+1. **Choose.** Read "What's Been Tried" and `autoresearch.ideas.md`. Pick one hypothesis from understanding the workload, not random variation.
+2. **Change.** Edit only files in scope.
+3. **Run.** Use the credential-scrubbed command from safety step 4, never a bare `bash autoresearch.sh`. Capture the full output locally and parse the `METRIC` lines. On crash or timeout, log `crash` and revert. If the checks script exists and the benchmark passed, run it the same way with `timeout 300`. On failure log `checks_failed` and revert. Never paste output containing a secret into the log.
+4. **Evaluate.** `python3 "$HELPER" evaluate --jsonl autoresearch.jsonl --metric <value> --direction <lower|higher>` prints the decision, confidence and delta.
 5. **Record.** Log first, then commit or revert.
-6. **Journal.** After a few experiments, or after anything significant, update "What's Been Tried" with what worked, what did not, dead ends, and the current best.
-7. **Backlog.** Append deferred ideas to `autoresearch.ideas.md`. Prune ones we have tried or disproved.
-8. **Repeat.**
+6. **Journal.** Update "What's Been Tried" (wins, dead ends, current best) and the ideas backlog.
 
-### The keep / discard call
+### Keep or discard
 
-- Primary metric improved → **keep**.
-- Primary metric worse or unchanged → **discard**.
-- Simpler code for the same performance → **keep**. Removing code is a win.
-- Ugly complexity for a tiny gain → usually **discard**.
-- Secondary metrics rarely change the call. Only discard a primary improvement when a secondary metric degrades catastrophically.
+Primary improved: **keep**. Worse or unchanged: **discard**. Simpler code for the same result: **keep**. Ugly complexity for a tiny gain: usually **discard**. Discard a primary improvement only if a secondary metric degrades catastrophically.
 
 ### On a keep
 
-Log before committing so the entry is part of the commit:
+Log before committing, so the entry is part of the commit:
 
 ```bash
 python3 "$HELPER" log --jsonl autoresearch.jsonl \
-  --commit "$(git rev-parse --short=7 HEAD)" \
-  --metric <value> --status keep \
-  --description "<what we tried>" \
-  --asi '{"hypothesis": "<what we tried>"}'
+  --commit "$(git rev-parse --short=7 HEAD)" --metric <value> --status keep \
+  --description "<what we tried>" --asi '{"hypothesis": "<what we tried>"}'
 
-# Stage only the agreed paths, then run the repo's staged secret scanner.
+# Stage only agreed paths, then the repo's staged secret scanner must pass.
 git add -- autoresearch.md autoresearch.sh autoresearch.checks.sh \
   autoresearch.jsonl autoresearch.ideas.md <files in scope>
-# gitleaks protect --staged  (or the repo's equivalent) must pass here
+# gitleaks protect --staged  (or the repo's equivalent)
 
 git commit -m "<description>
 
 Result: {\"status\": \"keep\", \"<metric_name>\": <value>}"
 ```
 
-If the description contains quotes or backticks, write the message to a temp file and use `git commit -F <file>` instead of `-m`.
+For quotes or backticks in the description, use `git commit -F <file>`.
 
 ### On a discard, crash or failed check
 
@@ -253,112 +160,65 @@ Log before reverting, or the entry is lost:
 
 ```bash
 python3 "$HELPER" log --jsonl autoresearch.jsonl \
-  --commit "0000000" --metric <value_or_0> \
-  --status <discard|crash|checks_failed> \
+  --commit "0000000" --metric <value_or_0> --status <discard|crash|checks_failed> \
   --description "<what we tried>" \
   --asi '{"hypothesis": "<what we tried>", "rollback_reason": "<why>"}'
 ```
 
-Back up the state files, revert the code, then restore the state:
-
-Re-run the worktree guard from the safety gate first. Never use `git checkout -- .` or `git clean -fd` at the repo root: they discard other people's work and untracked files, which may include credentials.
+Re-run the worktree guard first. Never use `git checkout -- .` or `git clean -fd` at the repo root: they discard other people's work and untracked files, which may include credentials. Back up the state files, revert the code, restore the state:
 
 ```bash
 SPIKE_DIR="spikes/<NNN-name>"   # this spike's own directory, never "."
 STATE_FILES=(autoresearch.jsonl autoresearch.md autoresearch.ideas.md)
 backup=$(mktemp -d)
-
-for f in "${STATE_FILES[@]}"; do
-  cp "$SPIKE_DIR/$f" "$backup/$f"
-done
+for f in "${STATE_FILES[@]}"; do cp "$SPIKE_DIR/$f" "$backup/$f"; done
 
 # Restore only the agreed in-scope paths, not the whole tree.
-for f in <files in scope>; do
-  git restore --source=HEAD -- "$f"
-done
+for f in <files in scope>; do git restore --source=HEAD -- "$f"; done
 # Clean only this spike's directory. Backups live outside it.
 git clean -fd -- "$SPIKE_DIR"
 
-for f in "${STATE_FILES[@]}"; do
-  cp "$backup/$f" "$SPIKE_DIR/$f"
-done
+for f in "${STATE_FILES[@]}"; do cp "$backup/$f" "$SPIKE_DIR/$f"; done
 rm -rf "$backup"
 ```
 
-If an experiment created new in-scope files outside the spike directory, delete only those exact validated paths. Do not widen the clean.
+Delete new in-scope files outside the spike directory by exact validated path only. Don't widen the clean.
 
-## What is in the log?
+## The log
 
-Each line of `autoresearch.jsonl` is a config header or one experiment result.
+Each line of `autoresearch.jsonl` is a config header or one result:
 
 ```json
 {"type":"config","name":"...","metricName":"...","metricUnit":"...","bestDirection":"lower|higher"}
+{"run":1,"commit":"abc1234","metric":1.234,"metrics":{"compile_us":4200},"status":"keep|discard|crash|checks_failed","description":"what we tried","timestamp":1711600000000,"segment":0,"confidence":2.1,"asi":{"hypothesis":"...","rollback_reason":"...","next_action_hint":"..."}}
 ```
 
-```json
-{
-  "run": 1,
-  "commit": "abc1234",
-  "metric": 1.234,
-  "metrics": {"compile_us": 4200, "render_us": 9800},
-  "status": "keep|discard|crash|checks_failed",
-  "description": "what we tried",
-  "timestamp": 1711600000000,
-  "segment": 0,
-  "confidence": 2.1,
-  "asi": {"hypothesis": "...", "rollback_reason": "...", "next_action_hint": "..."}
-}
-```
+Always write ASI, at least `{"hypothesis": "..."}`. On a discard or crash add `rollback_reason`, `next_action_hint` and anything learned. ASI is the only structured memory that survives a revert.
 
-Always write ASI. At minimum `{"hypothesis": "what we tried"}`. On a discard or crash also record `rollback_reason` and `next_action_hint`. Add anything else we learned — dead ends, surprising results, error details, bottlenecks. ASI is the only structured memory that survives a revert. Without it we re-discover the same dead ends.
+## Confidence score
 
-## How do we read the confidence score?
+After three experiments, the helper compares the change with the Median Absolute Deviation of the metric history. At 2.0x or more the gain is likely real, 1.0-2.0x is marginal, and under 1.0x it is within noise: repeat the experiment before keeping it, and note that in the journal. The score is advisory and never auto-discards.
 
-After three or more experiments, the helper compares the change with the Median Absolute Deviation of the metric history:
+## When context runs short
 
-| Confidence | What it means |
-|-----------|---------------|
-| >= 2.0x | The improvement is likely real |
-| 1.0–2.0x | Above noise, but marginal |
-| < 1.0x | Within noise — re-run to confirm |
+State lives in files, so a fresh session can resume. Around 15 experiments, context gets heavy: update `autoresearch.md`, commit the state files, and stop. On resume, read `autoresearch.md`, `autoresearch.jsonl` and `git log --oneline -20`, then run `python3 "$HELPER" status --jsonl autoresearch.jsonl`.
 
-The score is advisory. It never auto-discards. Below 1.0x, repeat the same experiment before keeping it, and say in the journal that we did.
-
-## What happens when context runs short?
-
-Agent sessions have finite context. All state lives in files, so a fresh session can resume.
-
-1. Track the experiment count. Around 15 experiments in one session, context is getting heavy.
-2. Update `autoresearch.md` with the current findings and the best result.
-3. Commit the state files and stop. Do not start another experiment at that point.
-4. On resume, read `autoresearch.md`, `autoresearch.jsonl`, and `git log --oneline -20`, then check status:
-
-```bash
-python3 "$HELPER" status --jsonl autoresearch.jsonl
-```
-
-## When do we stop and hand it over?
+## Finalize
 
 When the termination condition is met, the user interrupts, or context is exhausted, finalize. The original experiment branch stays intact.
 
 1. **Summarize.**
-
    ```bash
    BASE_BRANCH=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD | sed 's|^origin/||')
-   [ -n "$BASE_BRANCH" ] || { echo "Set the base branch explicitly — stop." >&2; exit 1; }
+   [ -n "$BASE_BRANCH" ] || { echo "Set the base branch explicitly. Stop." >&2; exit 1; }
    python3 "$HELPER" summary --jsonl autoresearch.jsonl
    git log --oneline --stat "$(git merge-base HEAD "$BASE_BRANCH")"..HEAD
    ```
-
-2. **Group the keeps into logical changesets.** Each group is one coherent optimization, has a clear description and metric improvement, and shares no modified files with another group so the branches merge independently. Show the proposed groups to the user and wait for confirmation.
-
-3. **Resolve shared files.** Merge related groups, split genuinely independent edits, or ask which group gets priority. Groups must not share files. If everything touches one file and cannot be separated, make one branch with all the improvements.
-
-4. **Create a clean branch per group.**
-
+2. **Group the keeps into changesets.** Each group is one coherent optimization with its own metric improvement and no files shared with another group, so branches merge independently. Merge groups that share files, or ask which wins. If everything touches one file, make one branch. Show the groups and wait for confirmation.
+3. **Create a clean branch per group.**
    ```bash
    merge_base=$(git merge-base HEAD "$BASE_BRANCH")
-   # GROUP_SLUG comes from the step 3 sanitizer; paths are validated there too.
+   # GROUP_SLUG comes from the safety step 3 sanitizer; paths are validated there too.
    git switch -c "autoresearch/finalize/$GROUP_SLUG" "$merge_base"
    git checkout "$SESSION_BRANCH" -- <file1> <file2> ...
    git commit -m "<group description>
@@ -368,15 +228,8 @@ When the termination condition is met, the user interrupts, or context is exhaus
    - Confidence: <score>x noise floor
    - Experiments: <count> total, <kept> kept"
    ```
+4. **Verify and report.** Re-run the benchmark on each finalized branch with the same credential-scrubbed command, run the checks, confirm it merges with `$BASE_BRANCH`, then give one line per branch with before/after metric and whether it's ready for review. Name the preserved experiment branch.
 
-5. **Verify and report.** Re-run the benchmark on each finalized branch with the same credential-scrubbed command, run the checks, confirm it merges with `$BASE_BRANCH`, then give one line per branch with the before/after metric and whether it is ready for review. Name the preserved experiment branch.
+## Evidence still wins
 
-## What still counts as evidence?
-
-Everything in `evidence.md` still wins. The loop gives us many measured runs, which is good, but:
-
-- Every number in the verdict and the chat summary comes from output we saw and pasted into the spike README.
-- Label single runs as single runs. Say how many runs a median covers.
-- Crashes, timeouts and failed checks are reported, not hidden.
-- The verdict covers only what we ran. Anything else goes under "Still unknown".
-- Keep the voice from `SKILL.md`: short, spoken sentences, and headings phrased as questions.
+Every number comes from output pasted into the spike README. Label single runs and say how many runs a median covers. Report crashes, timeouts and failed checks. The rest goes under "Still unknown". Keep the voice from `SKILL.md`.

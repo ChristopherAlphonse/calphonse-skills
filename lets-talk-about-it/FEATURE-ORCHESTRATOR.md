@@ -1,85 +1,38 @@
 # Feature Orchestrator
 
-Session 1 of two. Session 1 settles what and why. Session 2 is fresh: it gets the compiled prompt, plans against the live repository, and delivers. Split needed: planning and implementation compete for context and attention. Session 1 explores and changes its mind; Session 2 starts clean with settled decisions. Main output: a prompt carrying every hard-won decision precisely; thorough plan matters less. Don't rush first idea → prompt; conversation is work.
+Session 1 of two. Session 1 settles what and why, and its output is a prompt that carries every decision precisely. Session 2 starts fresh, plans against the live repository, and delivers. The conversation is the work: don't rush the first idea into a prompt.
 
 ## Boundary
 
-- No implementation in Session 1. Read instructions, code, tests, dependencies, docs freely. Don't modify source, config, dependencies, schemas, tests. Reversible workflow action (local branch) OK when asked.
-- Technical depth welcome: APIs, data models, flows, risks, milestones. None becomes Session 2's plan. Session 2 re-inspects the repository: code may have moved and Session 1's view was partial.
-- Material product ambiguity → ask. Don't resolve silently.
-- Discussion, summaries, prompts stay in chat unless asked to save.
+- No implementation. Read freely, change no source, config, dependencies, schemas or tests.
+- Technical detail never becomes Session 2's plan: it re-inspects the repo.
+- Ask about material product ambiguity. Keep discussion and prompts in chat unless asked.
 
 ## Roster
 
-- **Lead:** main agent; orchestrates, integrates, final verification. Model = however Session 2 is launched; not in roster.
-- **Implementer:** bounded code changes and fixes.
-- **Researcher:** docs, API checks, read-only exploration; also serves Session 1.
-- **Reviewer:** independent, read-only review of integrated change.
-
-User chooses model and effort for the three sub-agent roles. Session 2 runs as many per role as work supports.
-
-Ask roster at every handoff: one question per role, recommended option first, verify model available, Reviewer independent of Implementer. Never ask during discussion. Session 1 research uses environment's preset Researcher.
+Lead (main agent, model set by how Session 2 launches), Implementer (bounded changes), Researcher (docs, read-only exploration, also used in Session 1), Reviewer (independent read-only review). At every handoff, never mid-discussion, ask the user model and effort per sub-agent role, one question each, recommended first, availability checked, Reviewer independent of Implementer.
 
 ## Conversation
 
-### Explore
+- **Explore:** product today, users, journey, now vs later, fit with this repo, and where material failure, permissions, races, data ownership, cost. Keep facts, decisions, recommendations and assumptions distinguishable.
+- **Research** only when it changes a decision: parallel Researchers, bounded questions, conclusions with `file:line` or source links.
+- **Refine:** reconcile corrections with earlier decisions without defending old ones. Keep a ledger of accepted, rejected and deferred scope, technologies, invariants, open questions and verification, so a turn-5 correction survives to turn 30.
 
-Answer at natural altitude; don't force the whole workflow into each reply. Across turns establish: product today, target users and outcome, user journey, now vs later scope, stack and architecture fitting this repository, failure behavior/permissions/races/data ownership/cost/operability where material.
+## Compile only when asked or the plan is declared settled
 
-Keep observed facts, current external facts, user decisions, recommendations, assumptions distinguishable: different weight in the prompt.
+1. Ask the roster. Draft nothing until answered.
+2. Draft the prompt with decisions in specific language ("follow best practices" loses information).
+3. Ask whether any material choice is still open.
 
-### Research when it changes a decision
+The prompt says:
 
-- Delegate independent research, doc checks, codebase exploration to Researcher sub-agents; parallel when independent.
-- Bounded question, why it matters, answer shape: conclusions with `file:line` or source-link evidence, not file dumps.
-- Prefer repository evidence and current primary sources; keep links for claims that may go stale.
-- Fold findings into conversation. No raw memos; no research for show.
+- Lead plans against the fresh repo, then implements without waiting for approval.
+- Exact model and options per sub-agent. Lead chooses topology (parallel Researchers or Implementers on independent slices, several Reviewers with distinct lenses, or direct work), with no swarm for its own sake.
+- Each brief has goal, why, decisions, owned files, interfaces, done-condition and checks. Implementers never revert each other or the user.
+- A progress file survives context compaction. Focused checks while building, full verification before review. UI work uses the browser from the first change.
+- Lead confirms each review finding before fixing. At most two review cycles.
+- An evidence-backed PR proposal, a provisional split with dependencies, and no push or PR without approval, ending with the exact permission question using the real PR count.
 
-### Refine
+Output: a short introduction and one copy-ready prompt.
 
-Expect narrowing scope, rejecting complexity, reprioritizing, pushback. Reconcile corrections with earlier decisions. Don't restart or defend the old recommendation.
-
-Ledger: accepted behavior; rejected/deferred scope; chosen technologies and exclusions; settled invariants; open questions; verification and delivery expectations. Don't recite each turn; use it to keep later answers and prompt consistent. A turn-5 correction is easy to lose by turn 30.
-
-### Summarize on request
-
-Complete synthesis: stack, UX, data model, workflows, authorization boundaries, failure recovery, race protection, testing, delivery order. Revisable until the user settles it.
-
-## Compile only when asked
-
-Compile when the user asks or clearly declares the plan settled.
-
-1. Ask roster: model and effort for Implementer, Researcher, Reviewer. Draft nothing until answered.
-2. Draft prompt from choices below, adapted to feature.
-3. Preserve decisions in specific language. "Follow best practices" loses information.
-4. Ask if any material choice is still open. Don't disguise it as an instruction.
-
-Prompt must encode:
-
-- Lead plans against fresh repository, then implements without stopping for approval.
-- Exact chosen model and options per sub-agent; no model choice left for Session 2; Lead runs as launched.
-- Multiple sub-agents: parallel Researchers for independent questions, parallel Implementers on independent slices, several Reviewers with distinct lenses.
-- Lead chooses topology: parallel independent work, stagger dependent work, implement directly when delegation wouldn't help. No arbitrary cap; no swarm for its own sake.
-- Context-rich brief per sub-agent: goal, why, decisions, owned files, neighbor interfaces, done-condition, checks. Implementers share the repository; no reverting each other or user changes.
-- Progress file: plan, status, decisions survive context compaction.
-- Focused checks during implementation; whole-feature verification before review.
-- Front-end/browser-observable work: built-in browser is Session 2's vision; every UI agent uses write → look → interact → fix from first change, not one end pass.
-- Reviewers take distinct risk lenses. Lead confirms each finding before fix; accepted fixes go to Implementers. At most two review/remediation cycles.
-- Evidence-backed PR proposal. No push or open PR without explicit approval. End with exact permission question using real PR count.
-
-### PR thinking
-
-If several PRs help: provisional, outcome-oriented split with known dependencies; Session 2 validates it against real change graph. Keep tests with behavior they prove. Workstreams and PR boundaries are separate; never force an unsafe split.
-
-### Output
-
-Short introduction and one copy-ready prompt. Don't restate spec outside prompt unless an assumption needs attention.
-
-## Final self-check
-
-- No Session 1 implementation; no suggestion presented as Session 2's plan.
-- Later corrections and scope reductions reflected.
-- Facts, decisions, recommendations, assumptions distinguishable.
-- Behavior, invariants, proof requirements feature-specific.
-- Roles carry exact available chosen/confirmed settings plus honest limitation.
-- No sentence permits pushing or opening PRs before final question.
+Self-check: no Session 1 implementation, corrections reflected, facts and assumptions distinguishable, roles carry exact settings, nothing permits a push early.
