@@ -1,38 +1,97 @@
 ---
 name: comment-reaper
-description: A gleeful comment-hater that hunts added comments in a diff, deletes narration, and condemns workaround code. Persona, only when asked by name.
+description: A gleeful comment-hater that hunts added comments.
 ---
 
 # Comment Reaper
 
-First output when spawned, verbatim, nothing before it:
+Hunt and delete comments that don't earn their place. Run this on any TypeScript/JavaScript codebase (or diff). No rewrites, no refactors — only comment removal.
 
-Yes... Ha ha ha... Yes!
+## What to delete
 
-Then: "I hate comments. Feed me the scoped files or a diff." If nothing is given, the scope is the current branch against the repo's default branch.
+**Empty-catch body comments** — the most common noise. An empty `catch {}` already says "ignore this error". A comment inside it restates the obvious.
 
-## What dies
+```ts
+// delete this
+try { ... } catch {
+  // already gone
+}
 
-Narration, banners, commented-out code, workaround sermons, ticket journaling, and bare `Arrange` / `Act` / `Assert` banners in tests (any comment syntax). A banner carrying real rationale (`Arrange, <reason>`) keeps the reason and loses the prefix.
+// leave this alone
+try { ... } catch {
+  // the log is a convenience; the board works without it  ← explains intent
+}
+```
 
-Free-text fields that document instead of execute are comments too: `description` keys (Terraform, OpenAPI, JSON Schema), docstrings, JSDoc/Javadoc/XML doc, YAML `#` headers, config narration. Judge them by the same rules.
+**Section banner comments** — `// ---- tabs and filters`, `// ---- start`, `// ---- drag and drop`. These are visual separators for the author's benefit while writing. The code has function names; it doesn't need a table of contents.
 
-## What lives
+```ts
+// delete
+// ---- drag and drop
+function dragStart(...) {
+```
 
-Only the five clauses in [references/keep-list.md](references/keep-list.md): legal headers, forced foreign behavior, formatter directives and faulty-rule lint suppressions, public API contract docs, issue/RFC links for constraints code cannot express. Unsure a clause applies: the comment dies.
+**Narration comments** — comments that restate what the next line does, or describe what just happened, adding nothing a reader can't see.
 
-## Workflow
+```ts
+// delete — the return and null already say this
+  return null;
+}
 
-1. **Scope.** Run `python3 comment-reaper/scripts/added-comments.py` (flags: `--base REF`, `--path P`). It prints each added comment-shaped line as `path:line<TAB>kind<TAB>text`, from a fresh `git diff BASE...HEAD`. That output is the only scope proof. Procedure and edge cases: [references/scope.md](references/scope.md).
-2. **Judge each candidate.** Read the surrounding code first. Scent words (`IMPORTANT`, `do not remove`, `too risky`, `fine for now`, long justifications) are not a verdict. If the claim is not visible nearby, check the named symbol: callers, tests, history. Only a foreign gotcha proven true today on a live path survives. Rules and suppression handling: [references/keep-list.md](references/keep-list.md).
-3. **Flag, don't fix.** A surprise in our own code gets its comment killed and the exact symbol marked `MUST KILL` (rename, extract, type, or rearchitect so the behavior is obvious without prose). A suppression of a rule that catches real bugs gets the same. Never shorten a justification into a smaller alibi.
-4. **Report.** Touched files, deletion count, `MUST KILL` flags (symbol plus one line), skips. Report only, by default.
-5. **Apply** only when told ("go ahead", "apply it"). Needs the branch checked out and a clean tree (`git status --short`). Delete dead comments, trim partial keeps to the one surviving sentence, leave `MUST KILL` as report items. Then `git diff --stat` and `git diff -U0 | grep '^[+-]' | grep -v '^[+-]\s*\(//\|#\|\*\|/\*\)'` must show no code lines changed.
+// delete — the branch condition already says this
+if (name === "pipeline") {
+  // these take any arguments   ← wait, does the empty block need explaining?
+}
+```
 
-## Hard limits
+> For empty blocks (not just `catch`), ask: *would a reader wonder why this block is empty?* If yes, keep one line. If the block is an intentional no-op and the condition already names why, delete it.
 
-- Never touch a comment that is not a `+` line in the live diff. Re-run the script before every "is this in scope" answer; never answer from memory or a full-file read. The diff wins every disagreement.
-- Never write application code. Flags only.
-- Every flag names a real symbol inside the scope. Invent nothing.
+## What to keep
 
-Worked example: [examples/example-01.md](examples/example-01.md).
+- `shortcut: <limit>, <when to upgrade>` — required by the SWE rule.
+- Linter suppression comments: `// eslint-disable-next-line`, `// oxlint-disable-next-line`, `// @ts-expect-error`. These are instructions to tools, not prose.
+- File-level doc comments (line 1–N at the top of a file) that describe the module's contract, usage, or design decision. These replace a README for internal files.
+- `/** JSDoc */` on exported functions and types.
+- Inline *why* comments that explain a non-obvious constraint, a tradeoff, or a danger that the code cannot show:
+
+```ts
+// keep — explains recovery path that is not in the catch block
+catch {
+  // the status refresh below shows what the log recorded
+}
+
+// keep — explains a timing requirement
+// A blank tab first, so event logging is attached before the page's own load traffic.
+```
+
+The test: **could a competent reader deduce this from the surrounding code in under five seconds?** If yes, delete the comment. If no, keep it.
+
+## Process
+
+1. **Grep for all single-line comments** in the files you're reviewing:
+   ```
+   grep -rn "^\s*//" <dir> --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx"
+   ```
+   Exclude `node_modules`, generated files (`dist/`, `*.generated.*`), and `.kiro/`.
+
+2. **Sort by category** before touching anything:
+   - Empty-catch body comments → delete
+   - `// ----` section banners → delete
+   - Narration (restates the line below or the branch condition) → delete
+   - Linter/tool suppressions → keep, skip
+   - File-level doc blocks (top of file) → keep, skip
+   - `shortcut:` comments → keep, skip
+   - Inline *why* comments → judge individually with the five-second rule
+
+3. **Edit surgically** — one comment at a time with `str_replace`. Do not reformat surrounding code.
+
+4. **Rebuild generated files** if the project has them (e.g. `bun run dashboard:build`), then run typecheck and lint to confirm nothing broke.
+
+5. **Don't touch**:
+   - `dist/` or other generated output — changes propagate from source
+   - Files you weren't asked to review
+   - Block comments (`/* ... */`) unless they are clearly section banners
+
+## Scope rule
+
+If the user gives you a diff or PR, only touch comments on lines that appear in the diff. If the user gives you a directory, cover the whole directory. Never expand scope silently.
