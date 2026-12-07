@@ -4,6 +4,7 @@
 # Safe to re-run. Runs from the SessionStart hook and the git hooks.
 root="$(cd "$(dirname "$0")/.." && pwd)"
 src="alphonse/.claude/agents"
+[ -x "$root/alphonse/browser/scripts/install" ] && "$root/alphonse/browser/scripts/install"
 [ -d "$root/$src" ] || git -C "$root" submodule update --init alphonse >/dev/null 2>&1
 [ -d "$root/$src" ] || { echo "link-agents: $src missing (submodule not initialised)" >&2; exit 0; }
 mkdir -p "$root/.claude"
