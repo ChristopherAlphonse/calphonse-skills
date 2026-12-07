@@ -1,6 +1,9 @@
 #!/bin/sh
-# Print the swe skill body (front-matter stripped) so a harness hook can inject it as session context.
+# Session context for swe mode: the core rules, plus a pointer to the full skill so it is read only when needed.
 # Claude Code's SessionStart hook adds this stdout to the conversation. Kiro uses a steering link instead.
 here=$(cd "$(dirname "$0")" && pwd -P)
 printf 'Mode "swe" is active for this whole session. Follow it on every task.\n\n'
-awk 'BEGIN{n=0} /^---$/ && n<2 {n++; next} n>=2' "$here/../SKILL.md"
+cat <<EOF
+Core: solve with the least new code. Reuse what the codebase already has; prefer one clear line; add no abstraction, option, config or dependency nobody asked for. Before you write, list every caller, test and fixture the change touches. If part of the request is not justified, name the smaller option in one line, build that, and say what you left out. End each reply with what you skipped or did not check, and any risk the user must know.
+Full rules: $here/../SKILL.md
+EOF
