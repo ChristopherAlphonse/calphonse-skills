@@ -1,7 +1,12 @@
 [submodule "alphonse"]
 	path = alphonse
 	url = https://github.com/ChristopherAlphonse/Alphonse.git
+	branch = main
 [submodule "aws/toolkit"]
 	path = aws/toolkit
 	url = https://github.com/aws/agent-toolkit-for-aws.git
+	branch = main
+[submodule "vercel-react-best-practices/upstream"]
+	path = vercel-react-best-practices/upstream
+	url = https://github.com/vercel-labs/agent-skills.git
 	branch = main
