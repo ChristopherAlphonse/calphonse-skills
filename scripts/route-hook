@@ -1,35 +1,49 @@
-#!/usr/bin/env python3
-"""Prompt hook for Claude Code and Kiro CLI (both UserPromptSubmit).
+#!/usr/bin/env bun
+/**
+ * Prompt hook for Claude Code and Kiro CLI (both UserPromptSubmit).
+ *
+ * Reads the hook JSON on stdin, runs scripts/route.ts on the prompt, prints the picks.
+ * The harness adds that stdout to the conversation. No routing logic lives here.
+ * A failure is logged to stderr and exits 0, so a prompt is never blocked.
+ */
 
-Reads the hook JSON on stdin, runs scripts/route on the prompt, prints the picks. The harness adds
-that stdout to the conversation. No routing logic lives here. A failure is logged to stderr and exits 0, so a prompt is never blocked.
-"""
-import json
-import os
-import subprocess
-import sys
-from pathlib import Path
+import { spawnSync } from "child_process";
+import { join, resolve } from "path";
 
-ROUTE = Path(__file__).with_name("route")
+const SCRIPTS_DIR = resolve(import.meta.dir ?? join(process.cwd(), "scripts"));
+const ROUTE = join(SCRIPTS_DIR, "route.ts");
+const REPO = resolve(SCRIPTS_DIR, "..");
 
+async function main(): Promise<void> {
+  let prompt = "";
+  try {
+    const raw = await Bun.stdin.text();
+    if (raw.trim()) {
+      prompt = (JSON.parse(raw) as { prompt?: string })?.prompt ?? "";
+    }
+    prompt ||= process.env["USER_PROMPT"] ?? ""; // Kiro IDE command-action form
+  } catch (e) {
+    process.stderr.write(`route-hook: skipped routing: ${e}\n`);
+    return;
+  }
 
-def main():
-    try:
-        raw = sys.stdin.read()
-        prompt = (json.loads(raw).get("prompt") if raw.strip() else "") or os.environ.get("USER_PROMPT", "")  # Kiro CLI sends JSON on stdin; USER_PROMPT is the IDE command-action form
-        run = subprocess.run([sys.executable, str(ROUTE), prompt], capture_output=True, text=True, timeout=10)
-    except Exception as e:
-        print(f"route-hook: skipped routing: {e!r}", file=sys.stderr)
-        return
-    if run.returncode:
-        print(f"route-hook: scripts/route exited {run.returncode}: {run.stderr.strip()}", file=sys.stderr)
-    out = run.stdout.strip()
-    if not out:
-        return
-    repo = ROUTE.parent.parent
-    lines = [f"- {s} ({repo / p}): {why}" for s, p, why in (l.split("\t") for l in out.splitlines())]
-    print("Skill router picked these skills for this prompt. Read each SKILL.md and follow it:\n" + "\n".join(lines))
+  const run = spawnSync("bun", [ROUTE, prompt], { encoding: "utf8", timeout: 10_000 });
+  if (run.status !== 0) {
+    process.stderr.write(`route-hook: scripts/route.ts exited ${run.status}: ${run.stderr.trim()}\n`);
+  }
 
+  const out = run.stdout.trim();
+  if (!out) return;
 
-if __name__ == "__main__":
-    main()
+  const lines = out
+    .split("\n")
+    .map((line) => {
+      const [skill, path, why] = line.split("\t");
+      return `- ${skill} (${join(REPO, path)}): ${why}`;
+    })
+    .join("\n");
+
+  console.log(`Skill router picked these skills for this prompt. Read each SKILL.md and follow it:\n${lines}`);
+}
+
+main();

@@ -19,8 +19,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 HOOK = str(REPO / "swe" / "hooks" / "activate")
 SKILL = str(REPO / "swe" / "SKILL.md")
-STATUSLINE = str(REPO / "scripts" / "statusline")
-ROUTE_HOOK = str(REPO / "scripts" / "route-hook")
+ALPHONSE = Path(os.environ.get("HOME", "~")).expanduser() / "Desktop" / "Alphonse"
+STATUSLINE = str(ALPHONSE / "scripts" / "statusline")
+ROUTE_HOOK = str(ALPHONSE / "scripts" / "route-hook")
 HOME = Path(os.environ.get("HOME", "~")).expanduser()
 
 
