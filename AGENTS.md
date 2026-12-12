@@ -24,6 +24,7 @@ All skills live at the repository root as `{skill-name}/SKILL.md`. `AGENTS.md` i
 | [prd-mode](prd-mode/SKILL.md) | Turn abstract ideas into actionable project specs that align engineering and design on the problem and success metrics, then convert a PRD into an implementation task list |
 | [prove-it-works](prove-it-works/SKILL.md) | Verify a finished task against the real artifact, not a proxy, self-report, or "it compiles", then write a UAT document so the user can confirm it themselves |
 | [python](python/SKILL.md) | Index and router for Python work: asyncio, background jobs, code style, configuration, design patterns, error handling, observability, packaging, performance, project structure, resilience, resource management, pytest, type safety, uv, and an anti-pattern checklist |
+| [refactor-goat](refactor-goat/SKILL.md) | Refactor toward a GoF design pattern (creational, structural, behavioral): detect the smell, pick the pattern, restructure in tested steps, with a reference per pattern |
 | [qa-review](qa-review/SKILL.md) | Strict maintainability review of the author's changes only: abstraction quality, giant files, spaghetti-condition growth |
 | [reconcile-reviews](reconcile-reviews/SKILL.md) | Merge several review documents of one PR/MR into a ranked fix list with file and line numbers (agree/differ, evidence-weighted), then optionally post it as inline MR comments |
 | [restate](restate/SKILL.md) | Restate the user's request in plain language to show you understand their goal, the underlying problem, constraints, and desired outcome |

@@ -29,6 +29,7 @@
     {"skills": ["demo-script"], "when": "demo script|sprint demo|show[- ]and[- ]tell|feature walkthrough|demo this", "reason": "spoken demo"},
     {"skills": ["documentation-writer"], "when": "\\bdocs\\b|documentation|\\breadme\\b|tutorial|how-to guide|diataxis|product copy", "reason": "documentation writing"},
     {"skills": ["isometric-figures"], "when": "isometric|animated (diagram|figure|explainer)|explainer figure|show how .* works (as|with) an? (animation|figure)", "reason": "isometric animated explainer figure"},
+    {"skills": ["refactor-goat"], "when": "design pattern|\\b(builder|adapter|decorator|facade|command|singleton|composite|bridge|prototype|factory) pattern\\b|refactor (to|toward|towards|into) (a |the )?(factory|builder|adapter|decorator|facade|command|singleton|composite|bridge|prototype|flyweight|chain of responsibility)|\\b(factory method|abstract factory|flyweight|chain of responsibility)\\b", "reason": "refactor toward a design pattern"},
     {"skills": ["restate"], "when": "\\brestate\\b|in your own words|what am i asking|do you understand (what|my)", "reason": "restate the request"},
     {"skills": ["simplify"], "when": "\\beli5\\b|plain english|say that plainly|in plain (words|language)|i don'?t follow|\\bsimplify\\b|explain as you go|teach me", "reason": "plain-language restatement or teaching"},
     {"skills": ["docker-app-sandboxing"], "when": "\\bsbx\\b|docker sandbox|microvm|sandbox(ed|ing)? (the |an? )?(agent|app)|run .* in (a )?sandbox", "reason": "isolated sandbox"},
