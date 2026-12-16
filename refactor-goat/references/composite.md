@@ -1,95 +1,34 @@
 # Composite
 
-Structural pattern: arrange objects in a tree and treat a single object and a group of objects through the same interface. A method called on a group runs recursively over its children and combines the results.
+**Category:** Structural
+
+**Intent:** Compose objects into a tree and let clients treat individual objects and groups uniformly through a shared component contract.
 
 ## Use when
-
-- The data is a tree (UI components, graphs, file systems) and client code should not check whether a node is a leaf or a branch.
-- An operation must run over the whole tree and sum up the results.
+- The domain is naturally hierarchical.
+- The same operation should apply to a leaf or recursively to a group of children.
+- Clients should not need repeated leaf-versus-group branching.
 
 ## Detect
+- Nodes share an operation contract.
+- Composite nodes contain child components and implement operations by delegating to those children.
 
-All nodes share one base class or interface. Branch methods delegate to their children through that base type.
+## Do not use when
+- The data is flat or only one caller needs a one-off traversal.
+- Leaves cannot meaningfully satisfy the proposed common contract.
+- A plain recursive data type and function would be simpler.
 
 ## Structure
+- **Component:** the common operation contract.
+- **Leaf:** terminal node that performs the operation.
+- **Composite:** stores children of the component type and delegates or aggregates operations.
+- **Client:** operates through the component contract.
 
-- Component: base class or interface with the operations common to leaves and composites. Optionally holds the parent and declares `add`/`remove` (empty on leaves) so clients need no concrete types.
-- Leaf: end node with no children. Does the real work.
-- Composite: holds child components, delegates to them, combines their results. Sets itself as the parent on `add` and clears it on `remove`.
-- Client: uses only the Component type.
+## Trade-offs and checks
+- Decide who owns child mutation, parent links, cycle prevention, ordering, and duplicate membership.
+- Do not add meaningless no-op `add` or `remove` methods to leaves merely to force uniformity.
+- Define aggregation and error behavior for empty or partially failing branches.
+- Prevent cycles if the domain requires a tree rather than a general graph.
 
-## Example (TypeScript)
-
-```ts
-abstract class Component {
-    protected parent: Component | null = null;
-
-    public setParent(parent: Component | null): void {
-        this.parent = parent;
-    }
-
-    public getParent(): Component | null {
-        return this.parent;
-    }
-
-    public add(component: Component): void {}
-
-    public remove(component: Component): void {}
-
-    public isComposite(): boolean {
-        return false;
-    }
-
-    public abstract operation(): string;
-}
-
-class Leaf extends Component {
-    public operation(): string {
-        return 'Leaf';
-    }
-}
-
-class Composite extends Component {
-    protected children: Component[] = [];
-
-    public add(component: Component): void {
-        this.children.push(component);
-        component.setParent(this);
-    }
-
-    public remove(component: Component): void {
-        const index = this.children.indexOf(component);
-        if (index === -1) {
-            return;
-        }
-        this.children.splice(index, 1);
-        component.setParent(null);
-    }
-
-    public isComposite(): boolean {
-        return true;
-    }
-
-    public operation(): string {
-        return `Branch(${this.children.map((child) => child.operation()).join('+')})`;
-    }
-}
-
-const tree = new Composite();
-const branch1 = new Composite();
-branch1.add(new Leaf());
-branch1.add(new Leaf());
-const branch2 = new Composite();
-branch2.add(new Leaf());
-tree.add(branch1);
-tree.add(branch2);
-
-console.log(new Leaf().operation()); // Leaf
-console.log(tree.operation()); // Branch(Branch(Leaf+Leaf)+Branch(Leaf))
-
-// Client adds to any component without knowing its concrete class.
-if (tree.isComposite()) {
-    tree.add(new Leaf());
-}
-console.log(tree.operation()); // Branch(Branch(Leaf+Leaf)+Branch(Leaf)+Leaf)
-```
+## Distinguish from
+A **Visitor** adds operations across an existing object structure. **Composite** defines the tree and uniform leaf/group behavior. A recursive data structure alone is not automatically the GoF Composite pattern.

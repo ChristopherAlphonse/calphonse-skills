@@ -1,56 +1,36 @@
 # Flyweight
 
-Structural pattern: save memory by sharing the parts of object state that repeat across many objects. The shared part (intrinsic state) lives in one cached flyweight. The part that differs per object (extrinsic state) is stored or computed by the client and passed in through method parameters.
+**Category:** Structural
+
+**Intent:** Reduce memory use by sharing immutable intrinsic state across many fine-grained objects while keeping context-specific extrinsic state outside the shared flyweight.
 
 ## Use when
-
-- The program creates a huge number of similar objects and runs short of RAM.
-- Those objects hold duplicated state that can be pulled out and shared.
-
-Skip it if memory is not a measured problem. It adds a factory and splits state across two places.
+- Profiling or measurements show memory pressure from a large number of similar objects.
+- A substantial portion of their state is identical and safely shareable.
+- The shared state can be separated from per-instance context.
 
 ## Detect
+- Many objects duplicate the same data.
+- A factory or pool canonicalizes instances by intrinsic state and returns shared objects.
+- Operations receive the changing extrinsic state separately.
 
-A creation method returns cached objects instead of always creating new ones. Many objects carry identical fields (brand, model, color, texture, glyph data) next to a few unique ones.
+## Do not use when
+- Memory pressure has not been measured.
+- The number of objects is modest or the shared state is small.
+- Shared mutable state would create correctness or isolation risks.
 
 ## Structure
+- **Flyweight:** holds immutable intrinsic state and accepts extrinsic state as operation input.
+- **Factory/pool:** reuses flyweights by a collision-safe key.
+- **Context:** stores per-use state and a flyweight reference, when useful.
+- **Client:** separates shared data from per-instance data.
 
-- Flyweight: immutable, holds the intrinsic state. Methods take the extrinsic state as parameters.
-- Flyweight factory: keeps a pool keyed by intrinsic state. Returns an existing flyweight or creates one.
-- Context: holds the extrinsic state plus a reference to a flyweight (optional, the client can do this).
-- Client: asks the factory for flyweights and supplies extrinsic state per call.
+## Trade-offs and checks
+- Measure before and after; the pool and keying logic have costs.
+- Make shared state immutable or otherwise safely synchronized.
+- Use collision-safe canonical keys; do not assume ad hoc string concatenation uniquely identifies state.
+- Consider cache growth, eviction, concurrency, and object lifetime.
+- Ensure extrinsic state is not accidentally retained by the shared object.
 
-## Example (TypeScript)
-
-```ts
-class Flyweight {
-    constructor(private readonly shared: readonly string[]) {}
-
-    public operation(unique: readonly string[]): void {
-        console.log(`Shared (${this.shared}) and unique (${unique}) state.`);
-    }
-}
-
-class FlyweightFactory {
-    private pool = new Map<string, Flyweight>();
-
-    public get(shared: readonly string[]): Flyweight {
-        const key = shared.join('_');
-        let flyweight = this.pool.get(key);
-        if (!flyweight) {
-            flyweight = new Flyweight(shared);
-            this.pool.set(key, flyweight);
-        }
-        return flyweight;
-    }
-
-    public count(): number {
-        return this.pool.size;
-    }
-}
-
-const factory = new FlyweightFactory();
-factory.get(['BMW', 'M5', 'red']).operation(['CL234IR', 'James Doe']);
-factory.get(['BMW', 'M5', 'red']).operation(['XY999ZZ', 'Jane Roe']); // reuses the first flyweight
-console.log(factory.count()); // 1
-```
+## Distinguish from
+An ordinary cache reuses computed results or objects for performance. Flyweight specifically factors repeated intrinsic state out of many logical objects and shares that state. Do not use the pattern as a synonym for caching.

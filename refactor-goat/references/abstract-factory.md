@@ -1,105 +1,35 @@
 # Abstract Factory
 
-Creational pattern: create whole families of related products without naming their concrete classes. One factory interface declares a creation method per product. Each concrete factory builds one variant of the family, so everything it returns is compatible. The client uses only the abstract factory and product types, so adding a variant means adding a factory class and passing it in.
+**Category:** Creational
+
+**Intent:** Create families of related products through one factory contract, keeping products from incompatible variants from being mixed.
 
 ## Use when
-
-- Code must work with several product families (for example, UI widgets per operating system) and must not depend on concrete classes.
-- Products from one variant must be used together and never mixed with another variant.
+- A client needs several related product types that must be compatible as a family.
+- The application supports multiple variants, platforms, providers, or environments, and each variant supplies a coordinated set of products.
+- The client should depend on product and factory contracts rather than concrete variants.
 
 ## Detect
+- Multiple product abstractions form a family.
+- Each concrete factory creates one compatible implementation of every product type in that family.
+- A client obtains related products from the same factory.
 
-A method that returns a factory object, which is then used to create the specific sub-components.
+## Do not use when
+- There is only one product type or one stable implementation.
+- Products do not need family-level compatibility.
+- A configuration object or a few constructor functions would be clearer.
 
 ## Structure
+- **Abstract factory:** declares creation operations for each product type.
+- **Concrete factories:** implement those operations for one family or variant.
+- **Abstract products:** define the contracts for each product role.
+- **Concrete products:** implement the contracts for a particular family.
+- **Client:** works through the factory and product abstractions.
 
-- Abstract factory: interface with one creation method per product type.
-- Concrete factory: implements it for one variant. Method signatures return abstract products, the body instantiates concrete ones.
-- Abstract product: interface for each distinct product in the family.
-- Concrete product: one class per product per variant.
-- Client: receives a factory and works only through abstract types.
+## Trade-offs and checks
+- Adding a new family is usually straightforward; adding a new product type requires changing every factory.
+- Ensure products obtained from one factory are compatible. The type system may not enforce cross-product compatibility automatically.
+- Keep factory selection at a meaningful composition boundary; do not scatter variant selection through clients.
 
-## Example (TypeScript)
-
-```ts
-interface AbstractProductA {
-    usefulFunctionA(): string;
-}
-
-interface AbstractProductB {
-    usefulFunctionB(): string;
-    anotherUsefulFunctionB(collaborator: AbstractProductA): string;
-}
-
-interface AbstractFactory {
-    createProductA(): AbstractProductA;
-    createProductB(): AbstractProductB;
-}
-
-class ConcreteProductA1 implements AbstractProductA {
-    public usefulFunctionA(): string {
-        return 'The result of the product A1.';
-    }
-}
-
-class ConcreteProductA2 implements AbstractProductA {
-    public usefulFunctionA(): string {
-        return 'The result of the product A2.';
-    }
-}
-
-class ConcreteProductB1 implements AbstractProductB {
-    public usefulFunctionB(): string {
-        return 'The result of the product B1.';
-    }
-
-    public anotherUsefulFunctionB(collaborator: AbstractProductA): string {
-        return `The result of the B1 collaborating with the (${collaborator.usefulFunctionA()})`;
-    }
-}
-
-class ConcreteProductB2 implements AbstractProductB {
-    public usefulFunctionB(): string {
-        return 'The result of the product B2.';
-    }
-
-    public anotherUsefulFunctionB(collaborator: AbstractProductA): string {
-        return `The result of the B2 collaborating with the (${collaborator.usefulFunctionA()})`;
-    }
-}
-
-class ConcreteFactory1 implements AbstractFactory {
-    public createProductA(): AbstractProductA {
-        return new ConcreteProductA1();
-    }
-
-    public createProductB(): AbstractProductB {
-        return new ConcreteProductB1();
-    }
-}
-
-class ConcreteFactory2 implements AbstractFactory {
-    public createProductA(): AbstractProductA {
-        return new ConcreteProductA2();
-    }
-
-    public createProductB(): AbstractProductB {
-        return new ConcreteProductB2();
-    }
-}
-
-function clientCode(factory: AbstractFactory): void {
-    const productA = factory.createProductA();
-    const productB = factory.createProductB();
-
-    console.log(productB.usefulFunctionB());
-    console.log(productB.anotherUsefulFunctionB(productA));
-}
-
-clientCode(new ConcreteFactory1());
-clientCode(new ConcreteFactory2());
-```
-
-## Pitfall
-
-Product B's `anotherUsefulFunctionB` accepts any `AbstractProductA`, so the type system does not stop a B1 from receiving an A2. Compatibility holds only because the factory builds matching variants. Always take both products from the same factory.
+## Distinguish from
+**Factory Method** selects one product through a creator method, commonly via subclassing. **Builder** assembles one complex product through steps. A simple dependency-injection registration is not automatically Abstract Factory.

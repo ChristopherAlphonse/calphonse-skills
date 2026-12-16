@@ -1,74 +1,32 @@
 # Facade
 
-Structural pattern: one class gives a simple, limited interface to a complex subsystem (classes, library, framework). Client code stops depending on the subsystem's classes.
+**Category:** Structural
+
+**Intent:** Provide a smaller, cohesive interface to a complex subsystem so clients do not need to coordinate its internal components.
 
 ## Use when
-
-- Client needs only a small part of a complex subsystem. Example: an app needs `encode(filename, format)` from a video library with dozens of classes.
-- A subsystem should be split into layers. Give each layer one facade and make layers talk only through facades.
+- Client code knows too much about several subsystem classes or must call them in a fragile sequence.
+- A stable use-case-oriented entry point can hide subsystem coordination.
+- A layer or module needs a deliberately narrow public surface.
 
 ## Detect
+- Multiple clients repeat the same sequence of subsystem calls.
+- A wrapper offers a small set of higher-level operations and delegates to subsystem components.
 
-A class with a small public surface that delegates most work to other classes and manages their lifecycle (creates them, calls them in the right order).
+## Do not use when
+- It merely forwards every subsystem method one-for-one.
+- A single direct call is already clear.
+- The facade becomes a grab bag of unrelated operations or a new owner of unrelated business rules.
 
 ## Structure
+- **Facade:** offers a cohesive higher-level API and coordinates the relevant subsystem operations.
+- **Subsystem:** performs the underlying work and does not need to know about the facade.
+- **Client:** uses the facade for the simplified use case; direct subsystem access may remain valid where appropriate.
 
-- Facade: knows which subsystem objects handle a request, creates them, calls them in order.
-- Additional facade: split off unrelated features so the first facade stays small. Clients and other facades can use it.
-- Subsystem classes: do not know the facade exists. They can still be used directly.
-- Client: calls the facade, not the subsystem.
+## Trade-offs and checks
+- Keep the facade cohesive and aligned to a real client use case.
+- Do not assume it must construct or own every subsystem object; ownership should follow existing lifecycle boundaries.
+- Avoid creating a god object or hiding important capabilities clients genuinely need.
 
-## Implement
-
-1. Find an interface simpler than the subsystem's that removes client dependence on many subsystem classes.
-2. Put it in a new facade class. It forwards calls to subsystem objects and owns their initialization and lifecycle, unless the client already does.
-3. Move all client code to use only the facade. Subsystem upgrades then change only the facade.
-4. If the facade grows too big, extract a second facade.
-
-## Example (TypeScript)
-
-```ts
-class Facade {
-    constructor(
-        protected subsystem1: Subsystem1 = new Subsystem1(),
-        protected subsystem2: Subsystem2 = new Subsystem2(),
-    ) {}
-
-    public operation(): string {
-        let result = 'Facade initializes subsystems:\n';
-        result += this.subsystem1.operation1();
-        result += this.subsystem2.operation1();
-        result += 'Facade orders subsystems to perform the action:\n';
-        result += this.subsystem1.operationN();
-        result += this.subsystem2.operationZ();
-        return result;
-    }
-}
-
-class Subsystem1 {
-    public operation1(): string { return 'Subsystem1: Ready!\n'; }
-    public operationN(): string { return 'Subsystem1: Go!\n'; }
-}
-
-class Subsystem2 {
-    public operation1(): string { return 'Subsystem2: Get ready!\n'; }
-    public operationZ(): string { return 'Subsystem2: Fire!'; }
-}
-
-// Client: pass existing subsystem objects, or omit them and the facade creates its own.
-console.log(new Facade(new Subsystem1(), new Subsystem2()).operation());
-```
-
-## Trade-offs
-
-- Pro: isolates client code from subsystem complexity.
-- Con: can grow into a god object coupled to every class in the app.
-
-## Versus other patterns
-
-- Adapter: makes one existing interface usable. Facade defines a new interface over a whole subsystem.
-- Abstract Factory: use instead when you only need to hide how subsystem objects are created.
-- Flyweight: many small shared objects. Facade: one object for a whole subsystem.
-- Mediator: components talk only through it. Facade: adds no behavior, and subsystem objects still talk directly.
-- Singleton: a facade can often be one, since one instance is enough.
-- Proxy: same interface as its service, so interchangeable. Facade has its own interface.
+## Distinguish from
+**Adapter** translates one interface into another. **Proxy** controls access to one subject. **Abstract Factory** creates product families. **Mediator** coordinates peer components that communicate through it; a Facade primarily simplifies a subsystem for clients.

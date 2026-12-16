@@ -1,62 +1,33 @@
 # Bridge
 
-Structural pattern: split a large class, or a class that varies along two independent dimensions, into two hierarchies that change separately. The Abstraction (control layer) holds a reference to an Implementation (platform layer) and delegates the real work to it. Implementations share one interface, so they are interchangeable.
+**Category:** Structural
+
+**Intent:** Separate an abstraction from its implementation so both can vary independently.
 
 ## Use when
-
-- A class would need a subclass per combination of two dimensions (for example, shape x renderer, or feature x platform).
-- Code must support several platforms, database servers, or API providers behind one controlling layer.
-- Abstraction and implementation must be extended independently.
+- Two independent dimensions of variation are producing a subclass for each combination.
+- High-level behavior and platform/provider-specific implementation must evolve separately.
+- The abstraction can delegate primitive work to a replaceable implementation contract.
 
 ## Detect
+- A class hierarchy is organized around combinations of two axes, such as document type × renderer.
+- One high-level abstraction holds a reference to a separate implementation hierarchy and delegates platform-specific work to it.
 
-A controlling class that depends on an interface and calls it for most of its work, with several classes implementing that interface for different platforms.
+## Do not use when
+- There is only one meaningful variation axis or one implementation.
+- A parameter, strategy function, or straightforward conditional is sufficient.
+- The proposed "implementation" interface merely duplicates the abstraction's interface without decoupling real variation.
 
 ## Structure
+- **Abstraction:** high-level API that holds an Implementation and delegates work.
+- **Refined abstractions:** extend high-level behavior without depending on concrete implementations.
+- **Implementation:** contract for low-level operations; it need not mirror the abstraction API.
+- **Concrete implementations:** provide platform- or variant-specific behavior.
 
-- Abstraction: high-level control logic. Holds an Implementation and delegates to it.
-- Refined abstraction: extends the Abstraction without touching implementations.
-- Implementation: interface of primitive operations. It need not match the Abstraction's interface.
-- Concrete implementation: platform-specific code for that interface.
-- Client: links an Abstraction to an Implementation at setup, then depends only on the Abstraction.
+## Trade-offs and checks
+- The two hierarchies should be independently useful and independently extensible.
+- Avoid adding a second hierarchy solely to make a dependency injectable.
+- Keep the abstraction responsible for policy and the implementation responsible for the delegated mechanism.
 
-## Example (TypeScript)
-
-```ts
-interface Implementation {
-    operationImplementation(): string;
-}
-
-class ConcreteImplementationA implements Implementation {
-    public operationImplementation(): string {
-        return "ConcreteImplementationA: Here's the result on the platform A.";
-    }
-}
-
-class ConcreteImplementationB implements Implementation {
-    public operationImplementation(): string {
-        return "ConcreteImplementationB: Here's the result on the platform B.";
-    }
-}
-
-class Abstraction {
-    constructor(protected implementation: Implementation) {}
-
-    public operation(): string {
-        return `Abstraction: Base operation with:\n${this.implementation.operationImplementation()}`;
-    }
-}
-
-class ExtendedAbstraction extends Abstraction {
-    public operation(): string {
-        return `ExtendedAbstraction: Extended operation with:\n${this.implementation.operationImplementation()}`;
-    }
-}
-
-function clientCode(abstraction: Abstraction): void {
-    console.log(abstraction.operation());
-}
-
-clientCode(new Abstraction(new ConcreteImplementationA()));
-clientCode(new ExtendedAbstraction(new ConcreteImplementationB()));
-```
+## Distinguish from
+**Strategy** swaps an algorithm behind a context. **Bridge** deliberately separates two independently varying hierarchies. A single interface with multiple implementations is not automatically Bridge.

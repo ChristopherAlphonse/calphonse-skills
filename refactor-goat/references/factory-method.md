@@ -1,68 +1,35 @@
 # Factory Method
 
-Creational pattern: a creator class declares a method that returns a product, and subclasses override it to choose the concrete product class. The creator's other code calls this method instead of `new`, so it works with any product that follows the Product interface. The creator's main job is business logic that uses the product, not creating it.
+**Category:** Creational
+
+**Intent:** Let a creator's subclasses decide which product implementation the creator uses, while keeping the creator's product-using workflow independent of concrete product classes.
 
 ## Use when
-
-- The exact classes of the objects to create are not known in advance, or should be chosen by subclasses or configuration.
-- Library or framework users must be able to swap the product class by subclassing.
+- A base creator contains a meaningful workflow that uses a product, but the concrete product must vary by creator subtype.
+- Subclassing is already a suitable extension mechanism for selecting that product.
+- The creator should remain independent of concrete product construction.
 
 ## Detect
+- A creator defines a factory method returning a product abstraction.
+- The creator's business operation calls that method rather than constructing a concrete product directly.
+- Concrete creators override the method to select compatible products.
 
-A creation method whose declared return type is an abstract class or interface, while its body constructs a concrete class.
+## Do not use when
+- A standalone function, constructor parameter, registry, or simple factory is enough.
+- There is no creator workflow to reuse, or no meaningful subclass variation.
+- The only goal is to hide one `new` expression.
 
 ## Structure
+- **Product:** contract consumed by the creator.
+- **Concrete products:** implementations of that contract.
+- **Creator:** owns the workflow and declares a factory method.
+- **Concrete creators:** override the factory method to choose a product.
+- **Client:** uses the creator abstraction when polymorphic creator behavior is useful.
 
-- Product: interface common to everything the factory method returns.
-- Concrete product: implements Product.
-- Creator: declares the factory method (abstract, or with a default implementation) and holds logic that calls it.
-- Concrete creator: overrides the factory method to return a specific concrete product. Its signature still returns the abstract Product.
-- Client: works with a creator through the base class.
+## Trade-offs and checks
+- Adds inheritance and another extension point.
+- Confirm that subclasses vary product selection, not unrelated workflow behavior.
+- Ensure the returned product contract is sufficient for the creator.
 
-## Example (TypeScript)
-
-```ts
-interface Product {
-    operation(): string;
-}
-
-class ConcreteProduct1 implements Product {
-    public operation(): string {
-        return '{Result of the ConcreteProduct1}';
-    }
-}
-
-class ConcreteProduct2 implements Product {
-    public operation(): string {
-        return '{Result of the ConcreteProduct2}';
-    }
-}
-
-abstract class Creator {
-    public abstract factoryMethod(): Product;
-
-    public someOperation(): string {
-        const product = this.factoryMethod();
-        return `Creator: The same creator's code has just worked with ${product.operation()}`;
-    }
-}
-
-class ConcreteCreator1 extends Creator {
-    public factoryMethod(): Product {
-        return new ConcreteProduct1();
-    }
-}
-
-class ConcreteCreator2 extends Creator {
-    public factoryMethod(): Product {
-        return new ConcreteProduct2();
-    }
-}
-
-function clientCode(creator: Creator): void {
-    console.log(creator.someOperation());
-}
-
-clientCode(new ConcreteCreator1());
-clientCode(new ConcreteCreator2());
-```
+## Distinguish from
+A **simple factory** centralizes construction but is not necessarily the GoF Factory Method pattern. **Abstract Factory** creates compatible families of multiple product types. **Strategy** varies an algorithm rather than the product used by a creator.

@@ -1,85 +1,35 @@
 # Command
 
-Behavioral pattern: turn a request or operation into an object. The object can then be passed around, stored, queued, run later or remotely, or kept in a history. The invoker triggers a command without knowing its concrete class or the receiver behind it.
+**Category:** Behavioral
+
+**Intent:** Encapsulate a request as an object so it can be passed, queued, logged, retried, scheduled, remotely invoked, or undone independently of the sender.
 
 ## Use when
-
-- UI elements or other senders need to be configured with actions, as an alternative to callbacks.
-- Operations must be queued, scheduled, logged, run remotely, or recorded for history (and undo).
+- Requests must outlive the immediate call that creates them.
+- An invoker must trigger operations without knowing the receiver or concrete operation.
+- The application needs operation history, replay, queueing, scheduling, auditing, or undo/redo.
 
 ## Detect
+- A command contract represents an operation and its required data.
+- Concrete commands execute or delegate to a receiver.
+- An invoker stores or schedules commands and calls them later.
 
-An invoker holds objects of a command interface and calls their `execute()`. Each command wraps a receiver (an object of a different type) and the data needed to call it, captured at creation. Command classes are usually limited to one specific action.
+## Do not use when
+- A direct function, callback, closure, or event handler is sufficient.
+- The operation is immediate, stateless, and never needs to be stored or manipulated.
+- The command object merely wraps a one-line call without creating useful decoupling.
 
 ## Structure
+- **Command:** operation contract, commonly an `execute`-like method.
+- **Concrete command:** captures the receiver and request data, or performs a genuinely simple operation itself.
+- **Receiver:** owns the business behavior.
+- **Invoker:** triggers or stores commands without depending on concrete command types.
+- **Client:** creates and wires commands.
 
-- Command: interface with `execute()`.
-- Simple command: does the work itself.
-- Complex command: holds a receiver and context data, and delegates to the receiver's methods.
-- Receiver: holds the business logic. Any class can be one.
-- Invoker: holds one or more commands and runs them at the right time. Depends only on the Command interface.
-- Client: builds commands, wires receivers into them, and gives them to the invoker.
+## Trade-offs and checks
+- Define whether command data is a snapshot or a live reference; queued commands should not accidentally observe later mutations.
+- Specify idempotency, retries, cancellation, failure reporting, ordering, serialization, and authorization where applicable.
+- Undo requires enough prior state or a compensating operation; it is not automatic.
 
-## Example (TypeScript)
-
-```ts
-interface Command {
-    execute(): void;
-}
-
-class Receiver {
-    public doSomething(a: string): void {
-        console.log(`Receiver: Working on (${a}.)`);
-    }
-
-    public doSomethingElse(b: string): void {
-        console.log(`Receiver: Also working on (${b}.)`);
-    }
-}
-
-class SimpleCommand implements Command {
-    constructor(private payload: string) {}
-
-    public execute(): void {
-        console.log(`SimpleCommand: See, I can do simple things like printing (${this.payload})`);
-    }
-}
-
-class ComplexCommand implements Command {
-    constructor(
-        private receiver: Receiver,
-        private a: string,
-        private b: string,
-    ) {}
-
-    public execute(): void {
-        console.log('ComplexCommand: Complex stuff should be done by a receiver object.');
-        this.receiver.doSomething(this.a);
-        this.receiver.doSomethingElse(this.b);
-    }
-}
-
-class Invoker {
-    private onStart: Command | undefined;
-    private onFinish: Command | undefined;
-
-    public setOnStart(command: Command): void {
-        this.onStart = command;
-    }
-
-    public setOnFinish(command: Command): void {
-        this.onFinish = command;
-    }
-
-    public doSomethingImportant(): void {
-        this.onStart?.execute();
-        console.log('Invoker: ...doing something really important...');
-        this.onFinish?.execute();
-    }
-}
-
-const invoker = new Invoker();
-invoker.setOnStart(new SimpleCommand('Say Hi!'));
-invoker.setOnFinish(new ComplexCommand(new Receiver(), 'Send email', 'Save report'));
-invoker.doSomethingImportant();
-```
+## Distinguish from
+A callback is often a simpler representation of a request. **Command** earns its object form when the request itself needs identity, state, lifecycle, history, or transport. **Strategy** encapsulates an algorithm choice, not an individual request.

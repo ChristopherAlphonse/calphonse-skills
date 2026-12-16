@@ -1,55 +1,33 @@
 # Prototype
 
-Creational pattern: create new objects by copying an existing one through a `clone` method, so the client does not depend on the object's concrete class. The object copies itself, so it can read its own private fields. JavaScript has `Object.assign` and `structuredClone` for simple cases; use a `clone` method when fields need special handling.
+**Category:** Creational
+
+**Intent:** Create a new object by copying a configured prototype without requiring clients to know its concrete class.
 
 ## Use when
-
-- Code must copy objects whose concrete classes are unknown or hidden behind an interface.
-- Building an object from scratch is costlier than copying a configured one.
-- Many subclasses differ only in their initial configuration.
+- Clients must duplicate configured objects through a common contract.
+- Concrete types are hidden or selected dynamically, and each type knows how to copy its own state.
+- Rebuilding the configuration from scratch is materially more complex than copying it.
 
 ## Detect
+- Repeated construction recreates the same configuration.
+- A polymorphic `clone` or equivalent operation preserves the concrete type while producing a distinct instance.
 
-`clone` or `copy` methods.
+## Do not use when
+- Ordinary copying, serialization, a factory, or immutable data construction is simpler.
+- The object owns resources that cannot safely be duplicated.
+- The copy depth and identity semantics are not defined.
 
 ## Structure
+- **Prototype contract:** declares the copy operation when polymorphic copying is required.
+- **Concrete prototype:** implements the correct copy semantics for its own state.
+- **Client or registry:** chooses a prototype and requests a copy.
 
-- Prototype: interface with `clone()`.
-- Concrete prototype: implements `clone()`. Copies primitive fields by value, clones nested objects, and re-points back references at the clone.
-- Client: calls `clone()` on any prototype.
+## Trade-offs and checks
+- Specify shallow versus deep copy, treatment of nested mutable values, cycles, shared references, identity fields, caches, handles, subscriptions, and external resources.
+- A clone must not accidentally share mutable state that callers expect to be independent.
+- A deep copy must not duplicate resources that should remain unique.
+- In JavaScript and TypeScript, `structuredClone` is useful for supported data, but it does not preserve arbitrary class prototypes or methods. `Object.assign` is shallow. Neither is a universal clone implementation.
 
-## Pitfalls
-
-- Shallow copy shares nested objects with the original. Clone each nested object.
-- Circular references: after cloning, point the nested object's back reference at the clone, not the original.
-- `Object.create(this)` makes the original the clone's prototype, so the clone inherits fields instead of owning them. `Object.create(date)` also yields an object whose `Date` methods throw. Copy own fields instead.
-
-## Example (TypeScript)
-
-```ts
-class ComponentWithBackReference {
-    constructor(public prototype: Prototype) {}
-}
-
-class Prototype {
-    public primitive = 0;
-    public component = new Date();
-    public circularReference = new ComponentWithBackReference(this);
-
-    public clone(): Prototype {
-        const clone = Object.assign(Object.create(Object.getPrototypeOf(this)), this) as Prototype;
-        clone.component = new Date(this.component);
-        clone.circularReference = new ComponentWithBackReference(clone);
-        return clone;
-    }
-}
-
-const p1 = new Prototype();
-p1.primitive = 245;
-const p2 = p1.clone();
-
-console.log(p1.primitive === p2.primitive); // true: primitive copied
-console.log(p1.component !== p2.component); // true: nested object cloned
-console.log(p1.circularReference !== p2.circularReference); // true: back-reference holder cloned
-console.log(p2.circularReference.prototype === p2); // true: back reference points at the clone
-```
+## Distinguish from
+A **factory** constructs an object from inputs or policy. **Prototype** copies an already configured object. Serialization/deserialization may copy data, but does not necessarily preserve an object's runtime behavior.
