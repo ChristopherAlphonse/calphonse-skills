@@ -48,6 +48,7 @@ Use `/lets-talk-about-it` before finalizing the task list. Let it stress-test th
 - **Format:** Markdown (`.md`)
 - **Path:** `.planning/tasks/tasks-[prd-file-name].md`
 - **Structure:**
+- **Title**
   - **Task List:** Hierarchical checkboxes (`- [ ] 1.0 ...`, `- [ ] 1.1 ...`).
   - **Relevant Files:** Potential code and test files involved.
   - **Notes:** Testing commands and architectural reminders tied to the PRD.
@@ -65,7 +66,8 @@ Use `/lets-talk-about-it` before finalizing the task list. Let it stress-test th
 ### **Example Task Entry**
 
 ```markdown
-- [ ] 1.0 Data Model Implementation
+- DATA MODELING
+  - [ ] 1.0 Data Model Implementation
   - [ ] 1.1 Define Zod schema for [Entity]
   - [ ] 1.2 Create Prisma migration for [Table Name]
   - [ ] 1.3 Implement repository pattern for CRUD operations
