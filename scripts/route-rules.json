@@ -37,6 +37,7 @@
     {"skills": ["aws"], "when": "\\baws\\b|cloudformation|\\bcdk\\b|\\blambda\\b|\\bs3\\b|\\biam\\b|cognito|bedrock|sagemaker|dynamodb|\\bec2\\b|\\becs\\b|\\beks\\b", "reason": "AWS work"},
     {"skills": ["dotnet"], "when": "\\bc#|\\.net\\b|asp\\.net|dotnet|minimal api", "reason": "C#/.NET"},
     {"skills": ["python"], "when": "\\bpython\\b|\\bpytest\\b|asyncio|\\buv (add|run|sync)\\b|\\bmypy\\b|\\bpyright\\b", "reason": "Python"},
+    {"skills": ["vercel-optimize"], "when": "vercel-optimize|\\bvercel\\b.*\\b(bill|costs?|usage|spend|optimi[sz]\\w*|slow|expensive|invocations?|build minutes|data transfer|web vitals|caching)\\b|(bill|costs?|spend|slow|expensive)\\b.*\\bvercel\\b|fast data transfer|function invocations", "reason": "Vercel cost/performance audit"},
     {"skills": ["vercel-react-best-practices"], "when": "\\breact\\b|next\\.?js|\\bjsx\\b|\\btsx\\b|\\buse(effect|state)\\b", "reason": "React/Next.js"},
     {"skills": ["typescript-strict-style"], "when": "\\btypescript\\b|\\bts\\b file", "reason": "TypeScript"}
   ],
