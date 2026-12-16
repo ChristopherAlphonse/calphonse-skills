@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Kiro CLI status line: model | effort | folder | git branch | context | credits.
+
+Kiro CLI has no status line command, so this reads the newest session Kiro saved for a folder
+(~/.kiro/sessions/<sha256 of the folder path, first 16 hex>/sess_*/). Run it from tmux, a
+second pane or a shell prompt, for example:
+
+    set -g status-right '#(~/path/to/scripts/kiro-statusline #{pane_current_path})'
+    watch -t -n 2 scripts/kiro-statusline
+
+Usage: kiro-statusline [folder]   (default: current folder)
+Prints nothing when the folder has no session. Never prints a traceback.
+"""
+import hashlib
+import json
+import sys
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
+from pathlib import Path
+
+TAIL_BYTES = 400_000  # contextUsage and creditSplit are appended near the end; never read a whole transcript
+SESSIONS = Path.home() / ".kiro" / "sessions"
+
+
+def load_git_branch():
+    loader = SourceFileLoader("statusline", str(Path(__file__).with_name("statusline")))
+    module = module_from_spec(spec_from_loader("statusline", loader))
+    loader.exec_module(module)
+    return module.git_branch
+
+
+git_branch = load_git_branch()
+
+
+def newest_session(folder):
+    root = SESSIONS / hashlib.sha256(folder.encode()).hexdigest()[:16]
+    sessions = [p for p in root.glob("sess_*") if (p / "session.json").exists()]
+    return max(sessions, key=lambda p: (p / "session.json").stat().st_mtime, default=None)
+
+
+def last_metadata(messages):
+    """Latest contextUsage percentage and creditSplit total in the tail of messages.jsonl."""
+    with open(messages, "rb") as f:
+        f.seek(0, 2)
+        f.seek(max(0, f.tell() - TAIL_BYTES))
+        lines = f.read().decode("utf-8", "ignore").splitlines()
+    ctx = credits = None
+    for line in reversed(lines):
+        if ctx is not None and credits is not None:
+            break
+        if '"session_metadata"' not in line:
+            continue
+        try:
+            payload = json.loads(line)["payload"]
+        except (ValueError, KeyError):
+            continue
+        if payload.get("key") == "contextUsage" and ctx is None:
+            ctx = payload["value"]["usagePercentage"]
+        elif payload.get("key") == "creditSplit" and credits is None:
+            credits = sum(payload["value"].values())
+    return ctx, credits
+
+
+def main():
+    folder = str(Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve())
+    session = newest_session(folder)
+    if not session:
+        return
+    meta = json.loads((session / "session.json").read_text())
+    ctx, credits = last_metadata(session / "messages.jsonl")
+    parts = [meta.get("modelId"), meta.get("effortLevel"), Path(folder).name, git_branch(folder)]
+    if ctx is not None:
+        parts.append(f"ctx {round(ctx)}%")
+    if credits is not None:
+        parts.append(f"{credits:.2f} credits")
+    sys.stdout.write(" | ".join(p for p in parts if p))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:
+        print(f"kiro-statusline: {e!r}", file=sys.stderr)

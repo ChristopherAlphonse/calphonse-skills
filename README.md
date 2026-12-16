@@ -88,6 +88,7 @@ Skill = Markdown file agent reads when task matches. Name it in prompt, type `/q
 - Claude Code (`.claude/settings.json`) and Kiro run it every prompt via `scripts/route-hook`. Kiro CLI: `scripts/install-swe-hook` installs it as the global hook `~/.kiro/hooks/calphonse-skills.json`, so it runs in every repo (confirmed on Kiro CLI 3.8.1).
 - CLIs without prompt hook (OpenCode, Codex, Gemini): follow [AGENTS.md](AGENTS.md), run `scripts/route` first.
 - `scripts/route --check` fails if a rule names missing skill or `AGENTS.md` skill has no rule. `.githooks/post-merge` runs it. Tests: `python -m unittest discover -s tests`.
+- Kiro CLI has no status line command. `scripts/kiro-statusline [folder]` prints model, effort, folder, git branch, context % and credits from the newest saved session. Run it in tmux (`set -g status-right '#(scripts/kiro-statusline #{pane_current_path})'`) or `watch -t -n 2 scripts/kiro-statusline`.
 
 ### Which skill do I use?
 
@@ -111,7 +112,7 @@ Skill = Markdown file agent reads when task matches. Name it in prompt, type `/q
 | Get a plain-language version of a reply                    | [simplify](simplify/SKILL.md)                                                                                                                                                                                                                       | "ELI5"                                              |
 | Turn a self-review into warmer first-person prose          | [performance-review-humanizer](performance-review-humanizer/SKILL.md)                                                                                                                                                                               | "Humanize my performance review"                    |
 | Run untrusted code or an agent in isolation                | [docker-app-sandboxing](docker-app-sandboxing/SKILL.md)                                                                                                                                                                                             | "Sandbox this repo and run it"                      |
-| Work with AWS, .NET, React, TypeScript, or a Next.js proxy | [aws](aws/SKILL.md), [dotnet](dotnet/SKILL.md), [vercel-react-best-practices](vercel-react-best-practices/SKILL.md), [typescript-strict-style](typescript-strict-style/SKILL.md), [nextjs-proxy-csp-hardening](nextjs-proxy-csp-hardening/SKILL.md) | Name the stack in your task                         |
+| Work with AWS, .NET, React, TypeScript, or a Next.js proxy | [aws](aws/SKILL.md), [dotnet](dotnet/SKILL.md), [typescript-strict-style](typescript-strict-style/SKILL.md), [nextjs-proxy-csp-hardening](nextjs-proxy-csp-hardening/SKILL.md) | Name the stack in your task                         |
 
 ### Understand
 
@@ -134,7 +135,6 @@ Skill = Markdown file agent reads when task matches. Name it in prompt, type `/q
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | [swe](swe/SKILL.md)                                                 | Whole task, least new code: reuse, no unrequested options, finish every caller and test touched. Ends with what it skipped and risk.     | Any change wanting small, complete diff.             |
 | [typescript-strict-style](typescript-strict-style/SKILL.md)         | Strict TS/JS: bounded loops, asserted preconditions, explicit errors, small functions, no unchecked casts, few deps. Cites rule on flag. | Writing or reviewing TS/JS.                          |
-| [vercel-react-best-practices](vercel-react-best-practices/SKILL.md) | Vercel Engineering React/Next.js perf rules, plus components, hooks, state, forms, a11y.                                                  | Writing, reviewing, refactoring React/Next.js.       |
 | [nextjs-proxy-csp-hardening](nextjs-proxy-csp-hardening/SKILL.md)   | Secure `proxy.ts`: CSP, nonces, security headers, `middleware.ts` migration. CSP bypass reference for authorized testing.                 | Adding or auditing CSP in Next.js App Router.        |
 | [docker-app-sandboxing](docker-app-sandboxing/SKILL.md)             | Runs app work and agents in Docker Sandbox (`sbx`): least-privilege mounts, private clones, network policy, credential proxy, reviewed retrieval. | Running unfamiliar code or autonomous agent on a repo. |
 | [dotnet](dotnet/SKILL.md)                                           | Router. Picks guide for ASP.NET Core Web API (endpoints, DTOs, error middleware, OpenAPI) or design pattern review (Command, Factory, Repository, DI, SOLID). | C# or .NET work.                                     |

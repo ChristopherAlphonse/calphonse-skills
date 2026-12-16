@@ -7,7 +7,6 @@
   },
   "stack": [
     {"skill": "typescript-strict-style", "suffixes": [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"], "names": []},
-    {"skill": "vercel-react-best-practices", "suffixes": [".tsx", ".jsx"], "names": ["next.config.js", "next.config.mjs", "next.config.ts"]},
     {"skill": "nextjs-proxy-csp-hardening", "suffixes": [], "names": ["proxy.ts", "proxy.js", "middleware.ts", "middleware.js"]},
     {"skill": "dotnet", "suffixes": [".cs", ".csproj", ".sln", ".cshtml", ".razor"], "names": []},
     {"skill": "python", "suffixes": [".py", ".pyi"], "names": ["pyproject.toml", "uv.lock"]},
@@ -28,7 +27,6 @@
     {"skills": ["architecture-review"], "when": "architecture review|distributed systems|reduce (infra|infrastructure) cost|find bottlenecks|simplify (my |the )?architecture|make this scalable", "reason": "architecture audit"},
     {"skills": ["demo-script"], "when": "demo script|sprint demo|show[- ]and[- ]tell|feature walkthrough|demo this", "reason": "spoken demo"},
     {"skills": ["documentation-writer"], "when": "\\bdocs\\b|documentation|\\breadme\\b|tutorial|how-to guide|diataxis|product copy", "reason": "documentation writing"},
-    {"skills": ["isometric-figures"], "when": "isometric|animated (diagram|figure|explainer)|explainer figure|show how .* works (as|with) an? (animation|figure)", "reason": "isometric animated explainer figure"},
     {"skills": ["refactor-goat"], "when": "design pattern|\\b(builder|adapter|decorator|facade|command|singleton|composite|bridge|prototype|factory) pattern\\b|refactor (to|toward|towards|into) (a |the )?(factory|builder|adapter|decorator|facade|command|singleton|composite|bridge|prototype|flyweight|chain of responsibility)|\\b(factory method|abstract factory|flyweight|chain of responsibility)\\b", "reason": "refactor toward a design pattern"},
     {"skills": ["restate"], "when": "\\brestate\\b|in your own words|what am i asking|do you understand (what|my)", "reason": "restate the request"},
     {"skills": ["simplify"], "when": "\\beli5\\b|plain english|say that plainly|in plain (words|language)|i don'?t follow|\\bsimplify\\b|explain as you go|teach me", "reason": "plain-language restatement or teaching"},
@@ -38,7 +36,6 @@
     {"skills": ["dotnet"], "when": "\\bc#|\\.net\\b|asp\\.net|dotnet|minimal api", "reason": "C#/.NET"},
     {"skills": ["python"], "when": "\\bpython\\b|\\bpytest\\b|asyncio|\\buv (add|run|sync)\\b|\\bmypy\\b|\\bpyright\\b", "reason": "Python"},
     {"skills": ["vercel-optimize"], "when": "vercel-optimize|\\bvercel\\b.*\\b(bill|costs?|usage|spend|optimi[sz]\\w*|slow|expensive|invocations?|build minutes|data transfer|web vitals|caching)\\b|(bill|costs?|spend|slow|expensive)\\b.*\\bvercel\\b|fast data transfer|function invocations", "reason": "Vercel cost/performance audit"},
-    {"skills": ["vercel-react-best-practices"], "when": "\\breact\\b|next\\.?js|\\bjsx\\b|\\btsx\\b|\\buse(effect|state)\\b", "reason": "React/Next.js"},
     {"skills": ["typescript-strict-style"], "when": "\\btypescript\\b|\\bts\\b file", "reason": "TypeScript"}
   ],
   "review": {
