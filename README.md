@@ -88,7 +88,7 @@ Skill = Markdown file agent reads when task matches. Name it in prompt, type `/q
 - Claude Code (`.claude/settings.json`) and Kiro run it every prompt via `scripts/route-hook`. Kiro CLI: `scripts/install-swe-hook` installs it as the global hook `~/.kiro/hooks/calphonse-skills.json`, so it runs in every repo (confirmed on Kiro CLI 3.8.1).
 - CLIs without prompt hook (OpenCode, Codex, Gemini): follow [AGENTS.md](AGENTS.md), run `scripts/route` first.
 - `scripts/route --check` fails if a rule names missing skill or `AGENTS.md` skill has no rule. `.githooks/post-merge` runs it. Tests: `python -m unittest discover -s tests`.
-- Kiro CLI has no status line command. `scripts/kiro-statusline [folder]` prints model, effort, folder, git branch, context % and credits from the newest saved session. Run it in tmux (`set -g status-right '#(scripts/kiro-statusline #{pane_current_path})'`) or `watch -t -n 2 scripts/kiro-statusline`.
+- Kiro CLI has no status line command, so `scripts/install-swe-hook` also installs a prompt hook (`scripts/kiro-statusline-hook`) that makes the agent end each reply with the line; nothing to run by hand. `scripts/kiro-statusline [folder]` prints model, effort, folder, git branch, context % and credits from the newest saved session. Run it in tmux (`set -g status-right '#(scripts/kiro-statusline #{pane_current_path})'`) or `watch -t -n 2 scripts/kiro-statusline`.
 
 ### Which skill do I use?
 

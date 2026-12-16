@@ -2,7 +2,7 @@
 """Wire swe always-on into Claude Code (hook), Kiro (steering link) and OpenCode (instructions), and the status line into Claude Code.
 For Kiro it also links every skill into ~/.kiro/skills and installs the skill router as a global hook.
 
-Kiro and OpenCode have no custom status line command, so they get only the skill.
+Kiro and OpenCode have no custom status line command. Kiro gets a prompt hook that prints the line each reply; OpenCode gets only the skill.
 Safe to re-run: an entry that is already present is left alone.
 Use --dry-run to print what would change without writing.
 Details: swe/references/always-on.md
@@ -21,6 +21,7 @@ HOOK = str(REPO / "swe" / "hooks" / "activate")
 SKILL = str(REPO / "swe" / "SKILL.md")
 STATUSLINE = str(REPO / "scripts" / "statusline")
 ROUTE_HOOK = str(REPO / "scripts" / "route-hook")
+STATUSLINE_HOOK = str(REPO / "scripts" / "kiro-statusline-hook")
 HOME = Path(os.environ.get("HOME", "~")).expanduser()
 
 
@@ -102,6 +103,12 @@ def kiro(dry):
         "trigger": "UserPromptSubmit",
         "action": {"type": "command", "command": shlex.quote(ROUTE_HOOK)},
         "timeout": 10,
+    }, {
+        "name": "kiro-statusline",
+        "description": "Show model, effort, folder, branch, context and credits at the end of each reply.",
+        "trigger": "UserPromptSubmit",
+        "action": {"type": "command", "command": shlex.quote(STATUSLINE_HOOK)},
+        "timeout": 5,
     }]}
     if load(path) != hook:  # this file belongs to the installer, so a stale path is rewritten
         save(path, hook, dry)
@@ -142,12 +149,13 @@ def main():
     args = ap.parse_args()
     global QUIET
     QUIET = args.quiet
-    if not os.access(HOOK, os.X_OK):
-        sys.exit(f"{HOOK} is missing or not executable")
     # A temporary clone (an agent's sandbox, a CI checkout) would leave every session pointing at a deleted folder.
     if any(REPO.resolve().is_relative_to(Path(t).resolve()) for t in (tempfile.gettempdir(), "/tmp")):
         return say(f"skipped: {REPO} is a temporary checkout, so its paths would not last")
-    claude(args.dry_run)
+    if os.access(HOOK, os.X_OK):
+        claude(args.dry_run)
+    else:
+        say(f"claude: skipped, {HOOK} is missing or not executable")
     kiro(args.dry_run)
     opencode(args.dry_run)
     githooks(args.dry_run)

@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Prompt hook for Kiro CLI (UserPromptSubmit): runs scripts/kiro-statusline and asks the agent to end its reply with that line.
+
+Kiro CLI has no custom status line command, so the hook output is the only way to show it without the user running the script.
+A failure is logged to stderr and exits 0, so a prompt is never blocked.
+"""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+STATUSLINE = Path(__file__).with_name("kiro-statusline")
+
+
+def main():
+    try:
+        raw = sys.stdin.read()
+        cwd = (json.loads(raw).get("cwd") if raw.strip() else "") or os.getcwd()
+        run = subprocess.run([sys.executable, str(STATUSLINE), cwd], capture_output=True, text=True, timeout=5)
+    except Exception as e:
+        print(f"kiro-statusline-hook: skipped: {e!r}", file=sys.stderr)
+        return
+    line = run.stdout.strip()
+    if line:
+        print(f"Status line: end your final reply with this line on its own, in backticks, unchanged:\n`{line}`")
+
+
+if __name__ == "__main__":
+    main()
