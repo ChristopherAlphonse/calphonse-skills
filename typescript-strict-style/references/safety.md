@@ -9,6 +9,6 @@
   - Use exhaustiveness checks so adding a union member without handling it is a compile error, not a runtime surprise.
 - All errors must be handled: no empty `catch {}`, no dropped promise rejections, no `// @ts-ignore` around a thrown error. Most catastrophic failures trace back to a non-fatal error being mishandled, not an exotic bug.
 - Keep functions short enough to read on one screen. Pick a hard line limit and enforce it with a lint rule, not memory. Push `if`s up, `for`s down: keep branching in the caller, keep loops/leaf logic pure.
-- Compound conditions are hard to verify by eye. Split `if (a && b)` into nested `if`s when the branches carry distinct meaning. State invariants positively (`if (index < length)`), not as negations.
+- Compound conditions are hard to verify by eye. Split `if (a && b)` into nested `if`s when the branches carry distinct meaning. State invariants positively (`if (index < length)`), not as negations. When a condition chains three or more checks, or mixes `!`, `||` and a call, name it first: `const hasValidTarget = branch && target && branchExists(target, repo); if (!hasValidTarget) {...}` beats `if (!branch || !target || !branchExists(target, repo))`. Only when a good name exists.
 - Say why in a comment when the code isn't self-evident: a comment justifies a decision, it doesn't narrate what the next line already shows.
 - Pass options explicitly at call sites for anything with meaningful defaults (`fetch(url, { cache: 'no-store' })`), instead of relying on a default that could silently change later.
