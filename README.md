@@ -1,5 +1,7 @@
 # Agent Skills
 
+<a href="https://skills.sh/christopheralphonse/calphonse-skills"><img alt="skills.sh" src="https://skills.sh/b/christopheralphonse/calphonse-skills?style=for-the-badge" height="28"></a>
+
 Personal library of agent skills: small, one-job instruction sets. Each skill = dir with `SKILL.md`. [AGENTS.md](AGENTS.md) = canonical index.
 
 Use one alone (`qa-review` on a diff) or chain a few yourself (`lets-talk-about-it`, then `prd-mode`, then `swe`).
