@@ -31,6 +31,7 @@ class Route(unittest.TestCase):
             "ELI5 that": ["simplify"],
             "add a CSP to the app": ["nextjs-proxy-csp-hardening"],
             "deploy a lambda with cdk": ["aws"],
+            "why is our vercel bill so high": ["vercel-optimize"],
             "update the readme": ["documentation-writer"],
             "reconcile these reviews": ["reconcile-reviews"],
             "run the agent in a docker sandbox": ["docker-app-sandboxing"],

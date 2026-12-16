@@ -137,6 +137,7 @@ Skill = Markdown file agent reads when task matches. Name it in prompt, type `/q
 | [docker-app-sandboxing](docker-app-sandboxing/SKILL.md)             | Runs app work and agents in Docker Sandbox (`sbx`): least-privilege mounts, private clones, network policy, credential proxy, reviewed retrieval. | Running unfamiliar code or autonomous agent on a repo. |
 | [dotnet](dotnet/SKILL.md)                                           | Router. Picks guide for ASP.NET Core Web API (endpoints, DTOs, error middleware, OpenAPI) or design pattern review (Command, Factory, Repository, DI, SOLID). | C# or .NET work.                                     |
 | [aws](aws/SKILL.md)                                                 | Router over AWS's own skill toolkit (git submodule). Picks one of 28 core skills or 100+ specialized ones, loads only it.    | AWS service, credentials, or infra code.             |
+| [vercel-optimize](vercel-optimize/SKILL.md)                         | Router over Vercel's own audit skill (git submodule). Metrics-first cost and performance audit, ranked fixes tied to verified files.     | A Vercel bill, or slow/expensive routes on a deployed app. |
 | [python](python/SKILL.md)                                           | Router. Picks one of 16 guides (asyncio, pytest, typing, packaging, uv, observability, performance...), loads only it.                    | Writing or reviewing Python.                         |
 
 ### Review
@@ -185,6 +186,7 @@ No lockfile. Git tracks versions. The Skills CLI owns its own lockfile in `~/.ag
 | --- | --- |
 | `<skill-name>/` | The installable unit: `SKILL.md`, plus optional `references/`, `scripts/` and tests. One job per folder. |
 | `aws/` | One router skill over AWS's agent toolkit, mounted as the `aws/toolkit` git submodule. |
+| `vercel-optimize/` | One router skill over Vercel's `vercel-optimize` audit, mounted as the `vercel-optimize/upstream` git submodule. |
 | `scripts/`, `tests/` | Repo-wide tooling and its tests: routing, hooks, commit checks, CI checks. |
 | `.github/`, `.githooks/`, `.claude/`, `.vscode/`, `commitlint.config.js`, `package.json` | CI and local setup for this repo only. |
 | `_bmad/` | Local, gitignored BMad scaffolding. Not part of the skill library. |
