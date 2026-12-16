@@ -189,6 +189,7 @@ No lockfile. Git tracks versions. The Skills CLI owns its own lockfile in `~/.ag
 | `<skill-name>/` | The installable unit: `SKILL.md`, plus optional `references/`, `scripts/` and tests. One job per folder. |
 | `aws/` | One router skill over AWS's agent toolkit, mounted as the `aws/toolkit` git submodule. |
 | `vercel-optimize/` | One router skill over Vercel's `vercel-optimize` audit, mounted as the `vercel-optimize/upstream` git submodule. |
+| `skills.sh.json` | Tells the Skills CLI to also look inside `alphonse/`, so its nested `browser` skill installs and lists on its own. |
 | `scripts/`, `tests/` | Repo-wide tooling and its tests: routing, hooks, commit checks, CI checks. |
 | `.github/`, `.githooks/`, `.claude/`, `.vscode/`, `commitlint.config.js`, `package.json` | CI and local setup for this repo only. |
 | `_bmad/` | Local, gitignored BMad scaffolding. Not part of the skill library. |
