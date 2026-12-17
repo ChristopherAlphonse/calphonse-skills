@@ -8,7 +8,7 @@ This case covers the `calphonse-skills` repository: the skill library, the repo-
 
 - Skills are Markdown instruction sets installed into Claude Code, OpenCode or Kiro. They read and write project files through harness tools.
 - `scripts/route` picks skills from the prompt, changed files and git state. `scripts/route-hook` runs it on each prompt and never blocks one.
-- `scripts/install-swe-hook` wires the `swe` always-on hook into user-level harness configs.
+- `scripts/install-swe-hook` wires the status line, Kiro links and router hook, and OpenCode instructions into user-level harness configs. It also removes the old deleted `swe/hooks/activate` hook.
 - `.githooks/commit-msg` rejects `Co-Authored-By` trailers and runs commitlint from the root `package.json`.
 - CI runs CodeQL, npmscan and supply-chain checks on GitHub Actions.
 

@@ -67,5 +67,76 @@ class KiroSkillsAndRouter(unittest.TestCase):
             self.assertIn(mod.ROUTE_HOOK, path.read_text())
 
 
+class ClaudeSettings(unittest.TestCase):
+    def test_removes_the_deleted_swe_hook_and_keeps_your_own(self):
+        with tempfile.TemporaryDirectory() as home:
+            mod = load(home)
+            path = Path(home) / ".claude" / "settings.json"
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps({
+                "model": "opus",
+                "hooks": {
+                    "SessionStart": [
+                        {"hooks": [{"type": "command", "command": str(mod.REPO / "swe" / "hooks" / "activate")}]},
+                        {"hooks": [{"type": "command", "command": "my-hook"}]},
+                    ]
+                },
+            }))
+            mod.claude(dry=False)
+            data = json.loads(path.read_text())
+            self.assertEqual(data["model"], "opus")
+            self.assertEqual(len(data["hooks"]["SessionStart"]), 1)
+            self.assertEqual(data["hooks"]["SessionStart"][0]["hooks"][0]["command"], "my-hook")
+            self.assertIn("statusline", data["statusLine"]["command"])
+            self.assertIn("python", data["statusLine"]["command"])
+
+    def test_removes_the_old_hook_when_it_is_the_only_one(self):
+        with tempfile.TemporaryDirectory() as home:
+            mod = load(home)
+            path = Path(home) / ".claude" / "settings.json"
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps({
+                "hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "/old/checkout/swe/hooks/activate"}]}]}
+            }))
+            mod.claude(dry=False)
+            data = json.loads(path.read_text())
+            self.assertNotIn("hooks", data)
+
+    def test_keeps_an_existing_status_line(self):
+        with tempfile.TemporaryDirectory() as home:
+            mod = load(home)
+            path = Path(home) / ".claude" / "settings.json"
+            path.parent.mkdir(parents=True)
+            original = {"statusLine": {"type": "command", "command": "my-line"}}
+            path.write_text(json.dumps(original))
+            mod.claude(dry=False)
+            self.assertEqual(json.loads(path.read_text()), original)
+
+    def test_cleans_a_stale_windows_path(self):
+        with tempfile.TemporaryDirectory() as home:
+            mod = load(home)
+            path = Path(home) / ".claude" / "settings.json"
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps({
+                "hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": r"C:\old\swe\hooks\activate"}]}]}
+            }))
+            mod.claude(dry=False)
+            self.assertNotIn("hooks", json.loads(path.read_text()))
+
+    def test_keeps_a_swe_hook_whose_file_exists(self):
+        with tempfile.TemporaryDirectory() as home:
+            mod = load(home)
+            path = Path(home) / ".claude" / "settings.json"
+            path.parent.mkdir(parents=True)
+            live = Path(home) / "swe" / "hooks" / "activate"
+            live.parent.mkdir(parents=True)
+            live.write_text("#!/bin/sh\n")
+            path.write_text(json.dumps({
+                "hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": str(live)}]}]}
+            }))
+            mod.claude(dry=False)
+            self.assertEqual(len(json.loads(path.read_text())["hooks"]["SessionStart"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

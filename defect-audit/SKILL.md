@@ -30,7 +30,7 @@ Find what is broken, what is likely to break, and what cannot be verified. The g
    - Per slice: paths, entrypoints, flows to trace, test command for that slice, and the slices it calls. Config and data files that steer behavior (workflow JSON, policy files, routes, job definitions) belong to the slice that reads them.
    - **Seams**, owned by the lead, not any slice: calls between slices, shared libraries used by several slices, shared tables, queues, events and schemas.
    - 3-8 slices; no file owned twice.
-   Then spawn one sub-agent per slice, in parallel, briefed with this skill's path, its slice, and: hunt and verify (steps 4-5) inside the slice only, read but don't hunt outside it, don't run test suites, write no files, return findings in the Finding format plus files and paths inspected and what was left unchecked.
+   Then spawn one sub-agent per slice, in parallel, briefed with this skill's path, its slice, and: hunt and verify (steps 4-5) inside the slice only, read but don't hunt outside it, don't run test suites, write only inside a scratch dir the lead names (probe inputs, throwaway repos, stand-in processes) and leave any probe scripts there for reruns, return findings in the Finding format plus files and paths inspected and what was left unchecked.
 3. **Run the checks once.** The lead runs the full suite, type-checker, linter, build and dependency audit before or alongside the slices (parallel test runs collide on locks and fixtures), and passes results to each slice. Record each command, pass/fail, what could not run and why, and which failures already existed (compare with the default branch's last CI run when available). Failures are leads until read.
 4. **Hunt** along critical flows first, entrypoint to persistence or external side effect. Apply `review-blind-spots` to the code as it stands (each flow is the "diff"), plus:
    - **Logic:** wrong conditions or boundaries, state transitions, null or type assumptions, ignored return values, misleading success, partial operations that leave inconsistent state, missing rollback.
@@ -46,7 +46,11 @@ Find what is broken, what is likely to break, and what cannot be verified. The g
    - Dead code is checked against entrypoints, dynamic imports, reflection, framework conventions and generated code.
    - Legacy behavior that looks wrong may have users: say who might depend on it before calling it a bug. Never invent expected behavior a spec doesn't give.
    Write the shortest trigger. Run it when safe. Drop what doesn't survive.
-6. **Merge and rank.** Merge slice findings, collapse duplicates and findings with one root cause, and re-verify every critical and high yourself. Severity is impact, not ease of fix:
+6. **Merge, verify, rank.** Merge slice findings and collapse duplicates and findings with one root cause. Then verify every critical and high:
+   - Small repo: re-read the code behind each yourself and rerun its probe.
+   - With slices: spawn one verifier sub-agent per slice that reported a critical or high, in parallel. Brief it with those findings, the slice's scratch dir, and: try to disprove each, rerun its saved probes, and return Kept, Downgraded (with new severity) or Dropped, with evidence. Read the cited lines of every Kept finding yourself before it goes in the report.
+
+   Severity is impact, not ease of fix:
    - **critical**: data loss or corruption, security exposure, outage on a main flow.
    - **high**: wrong result users see, or silent failure on a main flow.
    - **medium**: failure on an edge path, or a main-flow risk with a narrow trigger.
@@ -82,6 +86,8 @@ Reply with the top findings, the file path, and the coverage line.
 
 - [ ] Large repo: `plan.md` written before any sub-agent started; Seams and steering config files have an owner
 - [ ] Test suites ran once, by the lead
+- [ ] Every critical and high was re-verified (by the lead, or a verifier sub-agent plus the lead's read of the cited lines)
+- [ ] Sub-agents wrote only inside the scratch dir
 - [ ] Every finding has a location, evidence, confidence and impact; races, leaks and dead code meet the step 5 bar
 - [ ] No style or refactor-only findings; no duplicates across slices
 - [ ] Coverage and Not checked are specific
