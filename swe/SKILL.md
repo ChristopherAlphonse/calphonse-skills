@@ -102,7 +102,7 @@ A change is not complete just because the code compiles.
 
 Trivial changes do not need unnecessary tests. Non-trivial changes should have evidence that they work.
 
-Never claim that tests, builds, or checks passed unless you actually ran them. Clearly identify anything you could not verify.
+Never claim that tests, builds, or checks passed unless you actually ran them. Run them rather than reporting that you did not.
 
 ## 6. Implementation discipline
 
@@ -131,7 +131,7 @@ For completed code changes, report:
 
 **Verification:** State the tests, builds, or checks actually performed and their results.
 
-**Risks or limitations:** Mention anything the user needs to know, including assumptions and anything not verified.
+**Risks:** Mention only what the user must act on. Do the verification yourself instead of listing it as not done.
 
 For simple tasks, combine these details naturally rather than forcing a lengthy report.
 
