@@ -33,6 +33,7 @@ All skills live at the repository root as `{skill-name}/SKILL.md`. `AGENTS.md` i
 | [spike](spike/SKILL.md) | Throwaway experiments, sized in story points, that answer a feasibility question before committing to a real build, plus an autoresearch mode that optimizes a measurable metric; the deliverable is the verdict, not the code |
 | [swe](swe/SKILL.md) | Pragmatic dev mode: smallest change that fully solves the task, and a reply a busy human reads once |
 | [test-review](test-review/SKILL.md) | Judge whether a diff is adequately tested: sequential sub-agents for regression, behavior, concurrency, and mutation, reporting with proof and never editing the repo |
+| [ts-contract-review](ts-contract-review/SKILL.md) | Audit and fix weak TypeScript function contracts (misleading return types, message parsing, ambiguous booleans, swallowed errors), tracing callers and testing every outcome |
 | [typescript-strict-style](typescript-strict-style/SKILL.md) | Strict TS/JS discipline: assertion safety, exhaustive error handling, function size, naming, performance, dependency minimalism |
 | [vercel-optimize](vercel-optimize/SKILL.md) | Submodule of Vercel's agent skills: metrics-first Vercel cost and performance audit of a deployed project (Next.js, SvelteKit, Nuxt), with ranked, file-verified recommendations |
 | [whats-going-on](whats-going-on/SKILL.md) | One-pass codebase intelligence sweep: produces architecture.md, onboard.md (stack, conventions, concerns, use cases), and simplify-onboarding.md |
