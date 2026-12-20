@@ -17,6 +17,7 @@ Think like a senior/principal TypeScript engineer designing reliable internal AP
 
 ### Return type correctness
 
+- no magic values, string, boolean, numbers
 - Functions returning human-readable strings when callers need machine-readable outcomes.
 - Functions returning `any`, overly broad types, or unnecessarily vague types.
 - Functions whose declared return type does not accurately describe their behavior.
