@@ -9,3 +9,4 @@ _bmad-
 _bmad-output/
 skills-lock.json
 node_modules/
+.opencode/*
